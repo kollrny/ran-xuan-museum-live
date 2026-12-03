@@ -1,0 +1,117 @@
+{
+  "Mailbox_Target": [
+    2.4,
+    1.42,
+    5.74
+  ],
+  "Mailbox_Feet": [
+    2.4,
+    0.0,
+    6.55
+  ],
+  "Computer_Target": [
+    6.935,
+    1.55,
+    0.82
+  ],
+  "Computer_Feet": [
+    5.3,
+    0.346,
+    0.82
+  ],
+  "Letters_Target": [
+    4.6,
+    1.4,
+    -1.05
+  ],
+  "Letters_Feet": [
+    4.63,
+    0.346,
+    -0.46
+  ],
+  "Album_Target": [
+    -7.045,
+    1.43,
+    1.65
+  ],
+  "Album_Feet": [
+    -6.4,
+    0.346,
+    1.66
+  ],
+  "Gallery_Target": [
+    0.0,
+    3.96,
+    2.83
+  ],
+  "Gallery_Feet": [
+    0.0,
+    3.4,
+    2.02
+  ],
+  "Music_Keys_Preview": [
+    -5.6176,
+    1.131,
+    -1.866
+  ],
+  "Music_Visitor_Stand": [
+    -5.63,
+    0.346,
+    -2.98
+  ],
+  "Music_Listener_Stand": [
+    -5.4,
+    0.346,
+    -3.65
+  ],
+  "Cabinet_R0_Orrery_Target": [
+    -5.28,
+    4.66,
+    -1.51
+  ],
+  "Bedroom_R0_DresserFeet": [
+    4.41,
+    3.409,
+    -0.43
+  ],
+  "Memory_R0_Path_Print": [
+    -1.65,
+    3.958,
+    2.815
+  ],
+  "Memory_R0_Atrium_Print": [
+    -0.3,
+    3.958,
+    2.815
+  ],
+  "Memory_R0_Tide_Print": [
+    1.05,
+    3.958,
+    2.815
+  ],
+  "Memory_R0_Cottage_Print": [
+    2.4,
+    3.958,
+    2.815
+  ],
+  "Memory_R0_NorthMap": [
+    1.4,
+    4.954,
+    -4.626
+  ],
+  "Attic_R0_Starmap": [
+    -5.09,
+    4.957,
+    -0.798
+  ],
+  "Attic_R0_NotesFeet": [
+    -5.09,
+    3.4,
+    3.0
+  ],
+  "Attic_R0_BenchFeet": [
+    -4.085,
+    3.4,
+    0.13
+  ]
+}

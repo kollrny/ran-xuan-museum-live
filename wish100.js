@@ -436,12 +436,19 @@ renderWishes = function () {
   document.getElementById('app').prepend(panel);
   const customHeading = document.querySelector('.wish-head h1');
   if (customHeading) customHeading.outerHTML = '<h2>再写一件，我们自己的愿望。</h2>';
-  panel.querySelector('.wish-write-link').onclick=()=>{document.querySelector('.wish-head').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.getElementById('wish-text').focus({preventScroll:true})};
+  panel.querySelector('.wish-write-link').onclick=()=>{document.querySelector('.wish-head').scrollIntoView({behavior:motion()});document.getElementById('wish-text').focus({preventScroll:true})};
   const categories = ['全部','已计划','已完成',...new Set(wishIdeas.map(x=>x.category))];
   for (const name of categories) {
     const button = document.createElement('button'); button.textContent = name;
     button.setAttribute('aria-pressed', String(wishView === name));
-    button.onclick = () => { wishView = name; wishLimit = 20; renderWishes(); document.querySelector('.wish-book').scrollIntoView({block:'start'}); };
+    button.dataset.wishFilter = name;
+    button.onclick = () => {
+      wishView = name;
+      wishLimit = 20;
+      renderWishes();
+      const selected = [...document.querySelectorAll('[data-wish-filter]')].find(item => item.dataset.wishFilter === name);
+      selected?.focus();
+    };
     panel.querySelector(['全部','已计划','已完成'].includes(name)?'.wish-status-tabs':'.wish-book-filters').append(button);
   }
   let matchedCount = 0;
@@ -461,7 +468,17 @@ renderWishes = function () {
     function change(next) {
       const previous = wishState[index]; wishState[index] = state === next ? '' : next;
       if (!saveWishState()) { wishState[index] = previous; panel.querySelector('#wish100-status').textContent = '浏览器未能保存，请先导出备份。'; return; }
-      const y = window.scrollY; renderWishes(); window.scrollTo(0,y);document.querySelector('[data-wish-index="'+index+'"] .wish-row-actions button:nth-child('+(next==='planned'?1:2)+')')?.focus({preventScroll:true});
+      const scroll = window.scrollY;
+      renderWishes();
+      window.scrollTo(0, scroll);
+      const row = document.querySelector('[data-wish-index="' + index + '"]');
+      const button = row?.querySelector(next === 'planned' ? '.wish-row-actions button:first-child' : '.wish-row-actions button:last-child');
+      if (button) {
+        if (!museumReduceMotion()) row.classList.add('wish-state-flash');
+        button.focus({ preventScroll: true });
+      } else {
+        document.querySelector('[data-wish-filter][aria-pressed="true"]')?.focus();
+      }
     }
     plan.onclick=()=>change('planned'); done.onclick=()=>change('done');
     const copy=document.createElement('div');copy.className='wish-row-copy';copy.append(category,title);const actions=document.createElement('div');actions.className='wish-row-actions';actions.append(plan,done);card.append(number,copy,actions); panel.querySelector('.wish-book-grid').append(card);

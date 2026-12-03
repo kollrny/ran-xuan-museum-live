@@ -41,14 +41,14 @@ button.mail-card:focus-visible{outline:2px solid var(--copper);outline-offset:4p
 .letter-opening{padding:64px 0 6px}
 .letter-desk{position:relative;width:95%;max-width:410px;margin:auto;aspect-ratio:1.47;perspective:1200px}
 .opening-mail{position:absolute;inset:25% 3% 3%;border-radius:3px;background:linear-gradient(145deg,#ad784e,#e8b987 56%,#9b613e);box-shadow:0 24px 48px #130a0b9c;transform:rotate(-4deg);isolation:isolate}
-.mail-paper{position:absolute;inset:7% 8% 8%;z-index:1;display:grid;place-content:center;gap:8px;padding:14px 12px;text-align:center;color:#462820;background:linear-gradient(127deg,#fff6e4,#e8c69e);box-shadow:0 4px 18px #3e211a5c;opacity:0;overflow:hidden;transition:transform .78s cubic-bezier(.2,.75,.28,1),opacity .23s}
+.mail-paper{position:absolute;inset:7% 8% 8%;z-index:1;display:grid;place-content:center;gap:8px;padding:14px 12px;text-align:center;color:#462820;background:linear-gradient(127deg,#fff6e4,#e8c69e);box-shadow:0 4px 18px #3e211a5c;opacity:0;overflow:hidden;transition:transform var(--duration-paper) var(--ease-twilight),opacity var(--duration-flap) var(--ease-twilight)}
 .mail-paper small{font:400 10px/1.6 Georgia;letter-spacing:.18em;color:#8a6547}
 .mail-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;font-size:16px;line-height:1.95;color:#462820}
 .mail-sign{font:400 11px/1.6 Georgia;letter-spacing:.1em;color:#8a6547}
 .mail-pocket{position:absolute;inset:0;z-index:2;clip-path:polygon(0 0,50% 70%,100% 0,100% 100%,0 100%);background:repeating-linear-gradient(110deg,#ffffff08 0 1px,transparent 1px 3px),linear-gradient(24deg,#d6a371,#e9bd89 59%,#b78254)}
-.mail-flap{position:absolute;inset:0 0 auto;height:73%;z-index:3;transform-origin:top center;background:linear-gradient(155deg,#f5d09c,#d09b65);clip-path:polygon(0 0,100% 0,53% 96%,50% 100%,47% 96%);transition:transform .52s ease-in-out,z-index 0s .25s;display:grid;place-content:center;padding-bottom:5%;color:#69442e;font:italic 24px Georgia}
+.mail-flap{position:absolute;inset:0 0 auto;height:73%;z-index:3;transform-origin:top center;background:linear-gradient(155deg,#f5d09c,#d09b65);clip-path:polygon(0 0,100% 0,53% 96%,50% 100%,47% 96%);transition:transform var(--duration-flap) var(--ease-twilight),z-index 0s calc(var(--duration-flap) / 2);display:grid;place-content:center;padding-bottom:5%;color:#69442e;font:italic 24px Georgia}
 .letter-desk[data-open=true] .mail-flap{transform:rotateX(175deg);z-index:0}
-.letter-desk[data-open=true] .mail-paper{transform:translateY(-52%) rotate(3deg);opacity:1;transition-delay:.32s}
+.letter-desk[data-open=true] .mail-paper{transform:translateY(-52%) rotate(3deg);opacity:1;transition-delay:var(--duration-flap)}
 
 /* 拆信弹窗优化 */
 .letter-opening-dialog{width:min(680px,94vw);max-height:92svh;overflow:auto;padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:2px;color:var(--ink);background:var(--surface)}

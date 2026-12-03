@@ -1,0 +1,86 @@
+/* Shared Rose Twilight palette. Both the museum and its standalone letters use it. */
+:root {
+  --rose-cream: #F3E2E3;
+  --wine: #6A3E52;
+  --dusty-rose: #B57C8D;
+  --lavender-mist: #E7DBEE;
+  --warm-cream: #FAEADF;
+  --champagne: #D7B77D;
+  --deep-rose-brown: #4E3440;
+  --sage: #A8B79E;
+
+  --nocturne: #2e202e;
+  --velvet: #512d43;
+  --violet-ink: #5d4666;
+  --candle-paper: #fcf0e5;
+  --dusk-muted: #745865;
+  --rose-edge: #cbaab3;
+  --paper-edge: #dfc1c4;
+  --shadow-paper: 0 6px 20px #542b4215;
+  --shadow-velvet: 0 7px 23px #4c243e3c;
+  --rose-veil: linear-gradient(135deg, #fff2e7, var(--rose-cream) 92%);
+  --velvet-fill: linear-gradient(170deg, #865367, var(--wine) 61%, #583249);
+  --display-face: "Songti SC", STSong, "Noto Serif CJK SC", SimSun, Georgia, serif;
+  --roman-face: "Palatino Linotype", Palatino, Georgia, serif;
+  --body-face: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display-size: clamp(44px, 4.6vw, 74px);
+  --room-title-size: clamp(36px, 4.3vw, 64px);
+  --section-title-size: clamp(25px, 2.5vw, 39px);
+  --card-title-size: clamp(20px, 2.1vw, 30px);
+  --duration-fast: 180ms;
+  --duration-tick: 160ms;
+  --duration-flap: 160ms;
+  --duration-paper: 240ms;
+  --duration-preview: 200ms;
+  --duration-scene: 260ms;
+  --duration-lantern: 560ms;
+  --duration-birthday: 920ms;
+  --duration-page: 280ms;
+  --ease-twilight: cubic-bezier(.22,.75,.26,1);
+  accent-color: var(--wine);
+}
+
+::selection { color: var(--nocturne); background: #e5bacd; }
+:where(a,button,summary,input,select,textarea):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+:where(input, textarea) { caret-color: var(--wine); }
+:where(time, .date-stamp, .room-counter, .cabinet-tabs) { font-variant-numeric: tabular-nums; }
+
+/* Standard controls and interaction states. Individual rooms can opt into their own materials. */
+.primary, .garden-primary {
+  color: var(--candle-paper);
+  background: var(--velvet-fill);
+  border-color: var(--wine);
+}
+:where(button,a.button):not(:disabled) {
+  transition: background-color var(--duration-fast) var(--ease-twilight),
+    border-color var(--duration-fast) var(--ease-twilight),
+    box-shadow var(--duration-fast) var(--ease-twilight),
+    transform var(--duration-fast) var(--ease-twilight);
+}
+:where(button,a.button):not(:disabled):active { transform: translateY(1px) scale(.985); }
+@media (hover: hover) {
+  :where(button,a.button):not(:disabled):hover { border-color: var(--dusty-rose); }
+  :is(.primary,.garden-primary):not(:disabled):hover {
+    box-shadow: var(--shadow-velvet), 0 0 12px #bf6f9c36;
+  }
+}
+
+@keyframes twilight-dialog {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes twilight-drift {
+  0%, 100% { opacity: .48; transform: translateY(4px) rotate(0deg); }
+  48% { opacity: 1; transform: translateY(-12px) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

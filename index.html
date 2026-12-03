@@ -1,6 +1,57 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ran与xuan · 私人收藏馆</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="frames.css"><link rel="stylesheet" href="weekly.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="materials.css"><link rel="stylesheet" href="ui-shell.css"><link rel="stylesheet" href="artifacts.css"><link rel="stylesheet" href="wish-ui.css"><link rel="stylesheet" href="letters-ui.css"><link rel="stylesheet" href="notes-for-her.css"><link rel="stylesheet" href="photos-ui.css"><link rel="stylesheet" href="advanced-animations.css"><link rel="stylesheet" href="palette-unify-20261117.css"><link rel="stylesheet" href="warm-keepsake-20261117.css"></head><body><script>
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.getRegistrations().then(list=>list.forEach(reg=>reg.unregister()));
-  if(window.caches) caches.keys().then(keys=>keys.forEach(key=>{ if(key.indexOf('ran-xuan')===0) caches.delete(key); }));
-}
-</script><a class="skip-link" href="#app">跳到正文</a><div class="prototype">正在收藏我们的日子 <span>·</span> 12月12日，正式开馆</div><header class="site-header"><button class="brand" data-route="home" aria-label="ran与xuan，回到首页">ran <i>&</i> xuan<small>我们的恋爱收藏馆</small></button><button id="menu-toggle" aria-expanded="false" aria-controls="main-nav">目录 <span>＋</span></button><nav id="main-nav" class="nav" aria-label="收藏馆导航"><button data-route="letters">信件</button><button data-route="for-her">写给她</button><button data-route="artifacts">藏品区</button><button data-route="photos">照片</button><button data-route="timeline">我们的日子</button><button data-route="wishes">愿望册</button><button data-route="explore">未完待续</button></nav></header><main id="app" tabindex="-1"></main><footer class="museum-footer"><div class="footer-monogram" aria-hidden="true">r & x</div><div class="footer-copy"><span class="eyebrow">盛梓轩 & 方然</span><p>下次来，还想和你多待一会儿。</p><nav aria-label="页脚"><button data-route="home">回到首页</button><button data-route="letters">信件</button><button data-route="manage" hidden>管理收藏 ↗</button></nav><small>12月12日，留一个位置给新的惊喜。</small></div></footer><dialog id="lightbox"><img id="photo-full" alt=""><div class="dialog-bar"><span id="photo-caption"></span><button id="close-photo">收好照片</button></div></dialog><script src="content.js"></script><script src="timeline.js"></script><script src="app.js"></script><script src="weekly.js"></script><script src="experience.js"></script><script src="wish100.js"></script><script src="cloud.js"></script><script src="editor-nav.js"></script><script src="motion.js"></script><script src="artifacts.js"></script><script src="letters-ui.js"></script><script src="notes-for-her.js"></script><script src="photos-ui.js"></script><script src="animation-fix.js"></script><script src="advanced-motion.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#252529">
+  <meta name="description" content="从第一人称走进 Ran &amp; Xuan 的魔法中庭住宅。">
+  <title>Ran &amp; Xuan / 爱 · 玫暮小屋</title>
+  <link rel="icon" href="assets/star-doodle.svg">
+  <link rel="stylesheet" href="house/house.css">
+  <script type="importmap">{"imports":{"three":"./house/vendor/three.module.js","three/addons/":"./house/vendor/addons/"}}</script>
+</head>
+<body>
+  <main id="world" aria-label="第一人称小屋">
+    <canvas id="view" tabindex="0" aria-label="小屋视角，拖动观察，WASD 或方向键移动，E 使用物件"></canvas>
+    <header class="masthead">
+      <div><a href="./" class="wordmark">Ran <i>&amp;</i> Xuan</a><div id="room-name" class="location">魔法中庭住宅</div></div>
+      <div class="toolbar">
+        <button id="help" class="quiet" type="button" aria-controls="guide">怎么走</button>
+        <label class="stop">去往<select id="room-select" aria-label="去往房间" disabled></select></label>
+      </div>
+    </header>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="marker" aria-hidden="true"></div>
+    <section id="prompt" aria-label="身边可操作的物件">
+      <button id="use" type="button" hidden><span id="target-label"></span><kbd>E</kbd></button>
+      <small id="movement-tip">拖动画面环顾 · 走近带光点的物件</small>
+    </section>
+    <div id="pad" aria-label="触屏移动" role="group" hidden>
+      <button type="button" data-code="KeyW" aria-label="前进">↑</button>
+      <button type="button" data-code="KeyA" aria-label="左移">←</button>
+      <button type="button" data-code="KeyS" aria-label="后退">↓</button>
+      <button type="button" data-code="KeyD" aria-label="右移">→</button>
+    </div>
+    <div id="status" role="status">正在点亮中庭…</div>
+    <noscript><div class="noscript">请启用 JavaScript 后进入小屋。<a href="museum.html">打开原收藏馆</a></div></noscript>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog">
+      <h1 id="guide-title">在小屋里走一走</h1>
+      <dl><dt>环顾</dt><dd>在画面上拖动手指或鼠标。</dd>
+      <dt>移动</dt><dd>电脑用 W A S D 或方向键，手机按住左下方向键。</dd>
+      <dt>操作</dt><dd>靠近物件，把光点放到视野中央。点物件、点屏幕上的提示或按 E。书房电脑可打开整个收藏馆。</dd>
+      <dt>去往别处</dt><dd>可走楼梯到二层，也可用右上方菜单到各房间的第一人称站位。</dd></dl>
+      <button class="primary" autofocus>开始漫步</button>
+    </form>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="reader-head"><h1 id="reader-title">收藏馆</h1><form method="dialog"><button id="close-reader" class="quiet">回到小屋</button></form></div>
+    <nav id="reader-actions" aria-label="该物件可用操作" hidden></nav>
+    <p id="reader-copy" hidden></p>
+    <iframe id="museum-frame" title="Ran 与 Xuan 的原收藏馆" allow="autoplay"></iframe>
+  </dialog>
+  <script type="module" src="house/src/house.js"></script>
+</body>
+</html>

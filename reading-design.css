@@ -1,0 +1,300 @@
+/* Correspondence, the weekly journal and its dated bookmarks. */
+:where([data-room="letters"], [data-room="read"], [data-room="for-her"], [data-room="timeline"]) {
+  --letter-ink: var(--deep-rose-brown);
+  --letter-muted: var(--dusk-muted);
+  --letter-line: var(--rose-edge);
+  --letter-paper: var(--candle-paper);
+  --letter-rose: var(--wine);
+  --letter-serif: var(--display-face);
+}
+#app .letter-room-head, #app .for-her-head, #app .time-intro {
+  margin: 0;
+  border: 1px solid var(--letter-line);
+  border-radius: 6px;
+  padding: clamp(28px,4vw,62px) 37% clamp(30px,4vw,62px) clamp(21px,4.8vw,68px);
+  position: relative;
+  isolation: isolate;
+  background: var(--rose-veil);
+  box-shadow: var(--shadow-paper);
+  min-height: 260px;
+}
+#app :is(.letter-room-head,.for-her-head,.time-intro)::before { content: none; }
+#app :is(.letter-room-head,.for-her-head,.time-intro)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 3% 0 auto;
+  width: 35%;
+  height: auto;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  background: url("assets/storybook/letters.webp") 50% 54% / contain no-repeat;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg,transparent,black 17%,black 88%,transparent),linear-gradient(transparent,black 12%,black 85%,transparent);
+  mask-composite: intersect;
+}
+#app .for-her-head::after { background-image: url("assets/flower-line.svg"); background-size: 42% auto; opacity:.74; }
+#app .time-intro::after { background-image: url("assets/storybook/timeline.webp"); }
+#app :is(.letter-room-head,.for-her-head,.time-intro) h1 {
+  font: 500 var(--room-title-size)/1.27 var(--letter-serif);
+  letter-spacing: .02em;
+  margin: 12px 0 16px;
+  color: var(--letter-ink);
+  text-wrap: balance;
+}
+#app .time-intro h1 span { color: inherit; font: inherit; border: 0; }
+#app :is(.letter-room-head,.for-her-head,.time-intro) > p { margin: 0; max-width: 37em; font-size: 16px; line-height: 1.85; color: var(--letter-muted); }
+#app .letter-directions { gap: 20px; border: 0; margin: 24px 0; }
+#app .letter-directions button { border: 1px solid transparent; padding: 12px 19px; min-height: 46px; border-radius: 5px; color: #544f4f; font-size: 15px; }
+.letter-directions [data-direction="mine"] { --tab-fill:var(--lavender-mist); --tab-edge:#ba9ec8; }
+.letter-directions [data-direction="hers"] { --tab-fill:var(--rose-cream); --tab-edge:var(--rose-edge); }
+#app .letter-directions button[aria-pressed="true"] { color:var(--letter-ink); background:var(--tab-fill); border-color:var(--tab-edge); }
+#app .letter-directions b { font-size: .9em; color:inherit; }
+#app .letter-shelves { display: grid; gap: 18px 24px; margin-bottom: 32px; }
+.letter-shelves { --mail-tint: #eee2ee; --mail-edge: #bfa7c3; --mail-accent:#624666; }
+.letter-shelves[data-sender="hers"] { --mail-tint:var(--rose-cream); --mail-edge:var(--rose-edge); --mail-accent:var(--wine); }
+#app .mail-card {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; min-height: 186px; padding: 26px;
+  gap: 10px 20px; align-content: start;
+  background: linear-gradient(120deg, var(--mail-tint), var(--candle-paper) 82%);
+  border:1px solid var(--mail-edge); border-radius:2px 12px 3px 3px;
+  box-shadow: 0 5px 14px #4b46310c;
+}
+#app .mail-card::before { content:none; }
+#app .mail-card::after { content:""; inset:auto 14px 8px; height:1px; opacity:.7; background:linear-gradient(90deg,var(--mail-edge),var(--champagne),transparent 92%); }
+#app .mail-card small { grid-row:1; grid-column:1; align-self:center; font:13px/1.75 system-ui,sans-serif; color:var(--mail-accent); letter-spacing:.02em; }
+#app .mail-card h2 { grid-row:2; grid-column:1/-1; font:500 clamp(22px,2.4vw,30px)/1.5 var(--letter-serif); color:var(--letter-ink); margin:0; }
+#app .mail-card .mail-no {
+  grid-area:1/2; position:static; width:42px; height:44px; display:grid; place-items:center;
+  border:1px dashed var(--mail-edge); border-radius:1px; background:transparent; opacity:1;
+  color:var(--mail-accent); font:italic 21px Georgia,serif; letter-spacing:.02em;
+}
+#app .mail-card .mail-foot { grid-column:1/-1; margin: 0; color:var(--mail-accent); font-size:14px; }
+#app .mail-draft { background:transparent; border:1px dashed var(--letter-line); box-shadow:none; }
+#app .mail-draft::after { content:none; }
+#app .mail-draft :is(.mail-foot,small,h2) { opacity:1; color:var(--letter-muted); }
+#app .letter-opening-dialog { padding:clamp(21px,4vw,44px); background:var(--letter-paper); color:var(--letter-ink); width:min(560px,calc(100% - 24px)); max-height:calc(100dvh - 32px); border-radius:5px 18px 5px 5px; border:1px solid var(--letter-line); }
+#app .letter-opening-dialog::backdrop, #app .story-dialog::backdrop { background:#2e1a2fbf;  }
+#app .mail-dialog-title { font:500 clamp(25px,3.6vw,37px)/1.45 var(--letter-serif); color:var(--letter-ink); margin:12px 0; }
+#app .mail-open-actions button { min-height:45px; border-radius:5px; font-size:14px; background:var(--letter-rose); border-color:var(--letter-rose); color:#fff9ef; }
+#app .mail-open-actions button[aria-expanded="true"] { color:var(--letter-rose); background:transparent; }
+#app .mail-dialog-close, #app .mail-dialog-meta { color:var(--letter-muted); }
+#app .letter-desk { max-width:328px; }
+#app .reader-top { max-width:790px; margin:10px auto 20px; }
+#app .reader-top .text-btn { min-height:44px; color:var(--letter-rose); }
+#app .reader--letter {
+  max-width:790px; padding:clamp(25px,5vw,66px); background:var(--letter-paper);
+  border:1px solid var(--letter-line); border-top:4px solid #9c7dad; border-radius:3px;
+  box-shadow:0 8px 32px #473c2710;
+}
+#app .reader--letter[data-sender="hers"] { border-top-color:var(--dusty-rose); }
+#app .reader--letter h1 { color:var(--letter-ink); font:500 clamp(30px,3.6vw,48px)/1.45 var(--letter-serif); }
+#app .letter-body { color:var(--deep-rose-brown); overflow-wrap:anywhere; }
+#app .reader .letter-body p { white-space:pre-wrap; font-size:18px; line-height:1.95; }
+#app .letter-sign { color:var(--letter-rose); }
+#app .for-her-head h1::after, #app .for-her-list .for-her-card::before, #app .for-her-empty::before { content:none; }
+#app .for-her-toolbar { padding:20px 0; margin:0; }
+#app .for-her-toolbar button, #app .for-her-editor-actions button, #app .for-her-card-actions button { min-height:44px; font-size:14px; }
+#app .for-her-empty, #app .for-her-card, #app .for-her-editor { background:var(--rose-cream); border:1px solid var(--paper-edge); box-shadow:none; border-radius:4px; overflow-wrap:anywhere; }
+#app .for-her-empty { padding:clamp(28px,5vw,65px); border-left:1px solid var(--dusty-rose); }
+#app .for-her-card { border-top:3px solid var(--dusty-rose); }
+#app .for-her-card::after { content:none; }
+#app .for-her-editor { max-width:780px; padding:clamp(20px,4vw,42px); }
+#app .for-her-editor :is(input,textarea) { font-size:16px; line-height:1.6; background:var(--candle-paper); }
+#app .for-her-editor h2, #app .for-her-empty h2 { font-family:var(--letter-serif); color:var(--letter-ink); }
+#app .for-her-name { font:500 23px var(--letter-serif); color:var(--letter-ink); }
+#app .time-intro { min-height:220px; padding-block:30px; }
+#app #start-days { min-height:44px; border-radius:5px; margin-top:16px; font-size:14px; background:var(--letter-ink); border-color:var(--letter-ink); color:var(--candle-paper); }
+.journal-workspace { display:grid; grid-template-columns:minmax(168px, .32fr) minmax(0,1fr); align-items:start; gap:clamp(24px,4vw,64px); padding-top:32px; }
+#app .time-controls { position:sticky; top:18px; border:0; padding:0; min-width:0; }
+#app .time-controls h2 { margin:0 0 10px; font:500 20px/1.6 var(--letter-serif); color:var(--letter-ink); }
+#app .months { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; border:0; padding:0; }
+#app .months button { min-height:44px; min-width:0; border-radius:4px; padding:6px 8px; border-color:transparent; font-size:15px; }
+#app .months button[aria-pressed="true"], #app .filters button[aria-pressed="true"], #app #only-saved[aria-pressed="true"] { color:var(--candle-paper); background:var(--wine); border-color:var(--wine); box-shadow:none; }
+#app .journal-filter { margin:17px 0 0; border-block:1px solid var(--letter-line); }
+#app .journal-filter summary { padding:12px 0; cursor:pointer; font-size:14px; color:var(--letter-ink); }
+#app .journal-filter .filters { margin:6px 0 14px; gap:4px 6px; }
+#app .filters button { border-radius:3px; font-size:13px; min-height:40px; padding:6px 9px; }
+#app .search-row { display:flex; flex-wrap:wrap; gap:8px; }
+#app .search-row label { flex-basis:100%; font-size:14px; }
+#app .search-row input { min-width:0; flex:1 1 100%; max-width:100%; font-size:16px; padding:8px; }
+#app #only-saved { font-size:13px; border-radius:4px; min-height:44px; }
+#app #count { display:block; margin-top:14px; color:var(--letter-muted); font-size:13px; }
+#app #chapter-heading { scroll-margin-top:18px; }
+#app .month-chapter { border:1px solid #cba9ae; border-radius:3px; background:#f4ddd5; margin:0 0 22px; padding:clamp(18px,3vw,34px); box-shadow:none; }
+#app .chapter-title { display:flex; align-items:center; flex-direction:row; gap:16px; }
+#app .chapter-month { font:italic clamp(40px,5vw,62px)/1 Georgia,serif; color:var(--wine); }
+#app .chapter-title h2 { font:500 clamp(23px,2.4vw,33px)/1.4 var(--letter-serif); color:var(--letter-ink); margin:4px 0; }
+#app .chapter-seal { display:none; }
+#app .week-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:18px; }
+#app .week-tabs button { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; min-height:56px; padding:8px 10px; border:1px solid var(--rose-edge); border-radius:3px; color:var(--deep-rose-brown); background:var(--candle-paper); }
+#app .week-tabs button small { display:none; }
+#app .week-tabs button[aria-pressed="true"] { transform:none; color:var(--candle-paper); background:var(--wine); border-color:var(--wine); box-shadow:none; }
+#app .week-tabs button[aria-pressed="true"]::after { content:none; }
+#app .week-tabs em { color:inherit; opacity:1; font:normal 12px/1.5 system-ui,sans-serif; letter-spacing:0; }
+#app .week-editorial { display:block; padding:18px 0 14px; }
+#app .week-editorial span { font-size:12px; color:var(--dusk-muted); }
+#app .week-editorial p { margin:4px 0 0; font:17px/1.8 var(--letter-serif); color:var(--letter-ink); }
+#app .week-paging { align-items:center; }
+#app .week-paging button { min-height:44px; border-radius:4px; }
+#app .week-paging span { font-size:12px; }
+#app .confession-invitation { padding:22px; margin-bottom:26px; background:var(--lavender-mist); color:var(--violet-ink); border:1px solid #cbb2cb; box-shadow:none; border-radius:3px; }
+#app .september-invitation { background:var(--rose-cream); color:var(--wine); border-color:var(--rose-edge); }
+#app .confession-invitation :is(em,small) { color:inherit; }
+#app .day-results { margin-top:0; }
+#app .day-scene { grid-template-columns:minmax(84px,.18fr) minmax(0,1fr); gap:16px; opacity:1; transform:none; margin-bottom:24px; }
+#app .day-results::before, #app .day-date::after { display:none; }
+#app .day-date { padding:0; text-align:left; }
+#app .day-date b { font:19px Georgia,serif; display:block; background:none; color:var(--wine); border:0; padding:8px 0; }
+#app .day-scene .scene-content { border:1px solid var(--letter-line); border-radius:3px; background:var(--candle-paper); color:var(--letter-ink); padding:clamp(18px,3vw,32px); box-shadow:none; }
+#app .day-scene.ink .scene-content { background:#eee1f0; }
+#app .day-scene.paper .scene-content { background:#f6e7de; }
+#app .day-scene .scene-content::before, #app .day-scene .scene-content::after { content:none; }
+#app .day-scene .scene-content h2 { font:500 clamp(22px,2.3vw,31px)/1.5 var(--letter-serif); color:var(--letter-ink); margin:0 0 10px; }
+#app .day-scene .scene-content > p { margin:0; font-size:16px; line-height:1.85; color:var(--letter-muted); }
+#app :is(.day-scene,.story-dialog) blockquote[data-person] { background:#f2e5e9; color:#744258; padding:12px 16px; border:0; border-radius:2px; font:18px/1.8 var(--letter-serif); margin:18px 0; }
+#app :is(.day-scene,.story-dialog) blockquote[data-person="me"] { background:#e6e0ee; color:#4f4666; }
+#app .scene-actions button, #app .turn-story button { min-height:44px; font-size:14px; border-radius:4px; color:var(--letter-ink); }
+#app .scene-actions button[aria-pressed="true"] { color:#783f54; background:#f3e1e6; }
+#app .story-dialog { max-height:calc(100dvh - 28px); max-width:calc(100% - 24px); padding:clamp(20px,4vw,42px); border-radius:4px 18px 4px 4px; color:var(--letter-ink); background:var(--letter-paper); box-shadow:0 18px 50px #4822374d; }
+#app .story-dialog h2 { color:var(--letter-ink); font:500 clamp(25px,3.3vw,36px)/1.45 var(--letter-serif); }
+#app .story-dialog section p { font-size:16px; color:var(--letter-muted); }
+#app .story-dialog .now-note { background:#f4ddd5; border-color:#c4acba; }
+#app #close-story { width:44px; height:44px; font-size:24px; color:var(--letter-ink); }
+#app .time-ending { margin:20px 0 0; padding:40px 0; border-top:1px solid var(--letter-line); }
+#app .time-ending h2 { font-family:var(--letter-serif); color:var(--letter-ink); }
+@media(max-width:800px){
+  .journal-workspace { display:block; padding-top:23px; }
+  #app .time-controls { position:static; margin-bottom:20px; }
+  #app .months { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #app .journal-filter { margin:10px 0 0; }
+  #app .day-scene { padding:0; }
+}
+@media(max-width:650px){
+  #app :is(.letter-room-head,.for-her-head,.time-intro) { padding:23px 15px 20px; min-height:0; }
+  #app :is(.letter-room-head,.for-her-head,.time-intro)::after { width:30%; right:9px; inset-block:16px auto; height:102px; }
+  #app :is(.letter-room-head,.for-her-head,.time-intro) h1 { font-size:clamp(28px,7.6vw,39px); max-width:70%; margin:9px 0 17px; }
+  #app :is(.letter-room-head,.for-her-head,.time-intro) > p { font-size:15px; }
+  #app .letter-directions { gap:7px; margin:17px 0; }
+  #app .letter-directions button { flex:1; justify-content:center; padding:9px; }
+  #app .letter-shelves { gap:12px; }
+  #app .mail-card { padding:17px; min-height:147px; }
+  #app .reader-top { gap:4px; margin:0 auto 8px; }
+  #app .reader--letter { padding:26px 17px; }
+  #app .reader .letter-body p { font-size:17px; }
+  #app .letter-opening { padding-block:32px 0; }
+  #app .reader-top .text-btn { font-size:13px; padding-inline:3px; }
+  #app .week-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #app .chapter-title { gap:10px; }
+  #app .day-scene { grid-template-columns:minmax(0,1fr); gap:6px; }
+  #app .day-date { display:flex; align-items:center; gap:8px; }
+  #app .day-date b { font-size:17px; }
+  #app .week-paging { gap:5px; }
+  #app .week-paging button { padding:7px 9px; }
+  #app .confession-invitation { padding:18px; }
+}
+@media (prefers-reduced-motion:reduce){
+  #app .mail-card, #app .scene-content, #app .week-editorial { transition:none; animation:none; }
+}
+#app .reader .letter-body p { scroll-margin-top:76px; }
+#app [data-for-her-unlock], #app [data-for-her-lock] {
+  border:1px solid #bd999f; padding:9px 15px; border-radius:4px; background:#fffaf4;
+  color:var(--wine);
+}
+@media(min-width:651px){
+  #app :is(.letter-room-head,.time-intro)::after {
+    width:min(31%,300px); height:auto; aspect-ratio:1; margin-block:auto;
+    mask-image:radial-gradient(ellipse farthest-side,black 67%,transparent 100%);
+  }
+}
+@media(max-width:650px){
+  #app :is(.letter-room-head,.time-intro)::after {
+    width:min(29%,112px); height:auto; aspect-ratio:1; inset-block:12px auto;
+    mask-image:radial-gradient(ellipse farthest-side,black 68%,transparent 100%);
+  }
+}
+#app .story-dialog h2 { text-wrap:balance; }
+#app .mail-open-actions button { white-space:nowrap; min-width:0; padding-inline:12px; line-height:1.4; }
+#app .letter-opening { padding-top:66px; }
+@media(max-width:650px){
+  #app .mail-open-actions { gap:8px; }
+  #app .mail-open-actions button { min-height:46px; font-size:14px; flex:1 1 auto; }
+  #app .letter-opening { padding-top:58px; }
+}
+
+/* Sealed correspondence, a creased paper note, and a bound journal. */
+#app .mail-card:not(.mail-draft) {
+  background:
+    linear-gradient(32deg,var(--mail-tint),transparent 38%) bottom right / 51% 57% no-repeat,
+    linear-gradient(120deg,var(--mail-tint),var(--candle-paper) 76%);
+}
+#app .mail-card:not(.mail-draft)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #b9859550;
+  border-radius: 2px 7px 2px 2px;
+  box-shadow: none;
+  background: none;
+  pointer-events: none;
+}
+#app .mail-card:not(.mail-draft) .mail-no {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #935a70;
+  border-radius: 46% 52% 48% 50%;
+  color: #ffe5dd;
+  background: radial-gradient(circle at 31% 25%, #b8778a, var(--wine) 73%);
+  box-shadow: inset 0 0 0 3px #ecd0d151, 0 3px 6px #3f1a3038;
+}
+#app .mail-card:not(.mail-draft):hover { border-color:var(--wine); box-shadow:var(--shadow-lift); }
+#app .letter-opening-dialog[open], #app .story-dialog[open] {
+  animation: twilight-dialog var(--duration-page) var(--ease-twilight) both;
+  border: 1px solid var(--rose-edge);
+  box-shadow: inset 0 0 0 5px #be8b9d20, 0 18px 50px #4822374d;
+}
+#app .mail-flap { background:linear-gradient(156deg,#eac4c3,#bd8396); color:var(--velvet); }
+#app .mail-paper { background:linear-gradient(130deg,#fff2e5,#efd3c4); color:var(--deep-rose-brown); }
+#app .mail-open-actions button:not([aria-expanded="true"]), #app #start-days {
+  color:var(--candle-paper); background:var(--velvet-fill); border-color:var(--wine);
+}
+#app .reader--letter {
+  background:linear-gradient(94deg,#edd2cc80,transparent 8%),var(--candle-paper);
+  box-shadow:var(--shadow-paper);
+}
+#app .for-her-head { background:radial-gradient(ellipse at 85% 32%,#dfb0c47d,transparent 54%),var(--rose-veil); }
+#app .for-her-card { background:var(--candle-paper); box-shadow:var(--shadow-paper); }
+
+#app .time-intro {
+  background:radial-gradient(ellipse at 83% 44%,#e0beae6e,transparent 54%),linear-gradient(125deg,var(--warm-cream),#f3ded6);
+}
+#app .month-chapter {
+  border-left: 5px solid #a97688;
+  background: linear-gradient(90deg,#c98d9c23,transparent 22px), #f5e2d8;
+  box-shadow: var(--shadow-paper);
+}
+#app .day-results::before {
+  display: block;
+  left: 4px;
+  width: 1px;
+  background: linear-gradient(var(--dusty-rose), var(--paper-edge));
+}
+#app .day-date { position:relative; padding-left:15px; }
+#app .day-date::after {
+  display: block;
+  left: 1px;
+  top: 13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  background: var(--wine);
+  transform: rotate(45deg);
+}
+#app .day-scene .scene-content { box-shadow:var(--shadow-paper); border-radius:2px 10px 2px 2px; }
+#app .scene-actions button:not([aria-pressed]), #app .week-paging button {
+  background:var(--warm-cream); border-color:var(--rose-edge);
+}
+@media(max-width:650px) { #app .day-date::after { top:14px; } }

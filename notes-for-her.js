@@ -6,6 +6,25 @@
   const DRAFT_ID = 'for-her';
   const PUBLISHED_ID = 'for-her-published';
 
+  // 随本地网站交付的原话与语音。编辑器只同步用户在表单里保存的留言。
+  const archivedNotes = [
+    {
+      name: '朋友（署名待补）',
+      body: '小方同学 好久不见！ 感觉我们的高中生活好像还近在眼前 希望你一切顺利 祝我们情谊不散 期待未来与你重逢！'
+    },
+    {
+      name: '朋友（署名待补）',
+      body: '我就想说 希望方然一直像现在这样幸福开心'
+    },
+    { name: '初美彤', body: '想见你' },
+    {
+      name: '汪泽润',
+      date: '11 月 30 日',
+      body: '给然的话',
+      audio: 'assets/friends/2026-11-30-wang-zerun.m4a'
+    }
+  ];
+
   let notes = [];
   let localOnly = true;
   let draftRevision = null;
@@ -131,11 +150,12 @@
   }
 
   async function persist(list, message) {
-    notes = normalize(list);
-    writeLocal(notes);
+    const updated = normalize(list);
+    writeLocal(updated);
+    notes = updated;
     localOnly = true;
     const cloud = window.museumCloud;
-    if (isEditor() && cloud && typeof cloud.writeContent === 'function') {
+    if (hasCloudSession() && cloud && typeof cloud.writeContent === 'function') {
       const value = { notes };
       try {
         const draft = await cloud.writeContent(DRAFT_ID, value, draftRevision, false);
@@ -188,9 +208,13 @@
     );
   }
 
-  function cardHtml(note) {
+  function cardHtml(note, editable) {
     const dateLine = note.date ? '<p class="for-her-date">' + esc(note.date) + '</p>' : '';
-    const actions = isEditor()
+    const audio = note.audio
+      ? '<audio class="for-her-audio" controls preload="none" src="' + esc(note.audio) +
+        '" aria-label="' + esc(note.name + '的语音寄语') + '"></audio>'
+      : '';
+    const actions = editable && isEditor()
       ? '<div class="for-her-card-actions">' +
           '<button type="button" data-for-her-edit="' + esc(note.id) + '">改</button>' +
           '<button type="button" data-for-her-delete="' + esc(note.id) + '">拿掉</button>' +
@@ -201,6 +225,7 @@
         '<h2 class="for-her-name">' + esc(note.name) + '</h2>' +
         dateLine +
         '<p class="for-her-body">' + esc(note.body) + '</p>' +
+        audio +
         actions +
       '</article>'
     );
@@ -234,7 +259,9 @@
         const date = String(form.elements.date.value || '').trim();
         if (!name || !body) {
           statusText = '名字和留言都要写上，才能收进来。';
-          room();
+          const field = !name ? form.elements.name : form.elements.body;
+          field.setCustomValidity(statusText); field.reportValidity();
+          field.addEventListener('input', () => field.setCustomValidity(''), {once:true});
           return;
         }
         const next = notes.map(n => ({ ...n }));
@@ -244,9 +271,17 @@
         } else {
           next.push({ id: newId(), name, body, date, sort: next.length });
         }
-        closeForm();
-        await persist(next, '已保存。');
-        room();
+        const saveButton = form.querySelector('[type=submit]');
+        saveButton.disabled = true;
+        try {
+          await persist(next, '已保存。');
+          closeForm();
+          room();
+        } catch {
+          let warning = form.querySelector('[role=alert]');
+          if (!warning) { warning = document.createElement('p'); warning.setAttribute('role','alert'); form.append(warning); }
+          warning.textContent = '设备未能保存，请先复制这段文字，再检查浏览器存储空间。';
+        } finally { saveButton.disabled = false; }
       };
     }
     app.querySelectorAll('[data-for-her-edit]').forEach(btn => {
@@ -259,13 +294,15 @@
         if (!note) return;
         if (!window.confirm('要把「' + note.name + '」这条拿掉吗？')) return;
         closeForm();
-        await persist(notes.filter(n => n.id !== id), '已经拿掉了。');
+        try { await persist(notes.filter(n => n.id !== id), '已经拿掉了。'); }
+        catch { statusText = '设备未能保存更改，请检查浏览器存储空间后重试。'; }
         room();
       };
     });
   }
 
   function room() {
+    if (route !== ROUTE) return;
     const hint = statusText || (
       isEditor() && !hasCloudSession()
         ? (notes.length ? '现在是本机编辑，这些话只留在这台设备上。登录编辑账号后再保存，才能同步给大家看。' : '现在是本机编辑。保存后先留在这台设备上。')
@@ -283,6 +320,8 @@
       (hint ? '<p class="for-her-status" role="status">' + esc(hint) + '</p>' : '') +
     '</div>';
 
+    const cards = archivedNotes.map(note => cardHtml(note, false))
+      .concat(notes.map(note => cardHtml(note, true)));
     app.innerHTML =
       '<header class="for-her-head">' +
         '<span class="eyebrow">写给她</span>' +
@@ -291,7 +330,7 @@
       '</header>' +
       toolbar +
       editorForm() +
-      (notes.length ? '<div class="for-her-list">' + notes.map(cardHtml).join('') + '</div>' : emptyHtml());
+      (cards.length ? '<div class="for-her-list">' + cards.join('') + '</div>' : emptyHtml());
 
     bind();
   }

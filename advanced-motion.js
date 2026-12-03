@@ -22,7 +22,7 @@
   }
 
   document.addEventListener('mousemove', e => {
-    if(reduced.matches){
+    if(museumReduceMotion()){
       if(lastPhoto) clearAllTilts();
       return;
     }
@@ -48,7 +48,8 @@
     photo.style.transform = 'perspective(1000px) rotateY(' + (xPercent * 5) + 'deg) rotateX(' + (-yPercent * 5) + 'deg) translateY(-6px) scale(1.02)';
   });
 
+  document.addEventListener('museum-motion-change',clearAllTilts);
   reduced.addEventListener('change', () => {
-    if(reduced.matches) clearAllTilts();
+    if(museumReduceMotion()) clearAllTilts();
   });
 })();

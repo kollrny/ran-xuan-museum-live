@@ -1,6 +1,10 @@
 (() => {
   const config = Object.assign({"url":"https://[REDACTED_SUPABASE_PROJECT].supabase.co","publishableKey":"[REDACTED_SUPABASE_PUBLISHABLE_KEY]"}, window.MUSEUM_CLOUD_CONFIG || {});
 
+  const configured = Boolean(config.url && config.publishableKey &&
+    !config.url.includes('[REDACTED') && !config.publishableKey.includes('[REDACTED'));
+  const offlineMessage = '本地版尚未配置云服务。连接收藏馆的云服务后，可登录并同步。';
+
   const DRAFT_ID = 'home-copy';
   const PUBLISHED_ID = 'home-copy-published';
   const RESERVED_IDS = ['explore-progress', 'puzzle-progress', 'gift-reveal'];
@@ -46,6 +50,7 @@
   }
 
   async function request(path, options = {}, authenticated = true) {
+    if (!configured) throw Error(offlineMessage);
     if (authenticated && !session) throw Error('请先登录编辑账号。');
     if (authenticated && session.expires_at * 1000 < Date.now() + 60000) {
       const refreshed = await request('/auth/v1/token?grant_type=refresh_token', {
@@ -158,24 +163,8 @@
   }
 
   const originalRender = render;
-  const originalGo = go;
-  go = function (page, id, record = true) {
-    if (page === 'manage' && !hasEditorSession() && !(window.MuseumEditor && window.MuseumEditor._loginRequested)) page = 'home';
-    if (page !== 'manage' && window.MuseumEditor) window.MuseumEditor._loginRequested = false;
-    if (page === 'home' && (location.hash === '#manage' || location.hash === '#/manage')) {
-      history.replaceState(null, '', (location.pathname || '') + (location.search || '') + '#home');
-      record = false;
-    }
-    return originalGo(page, id, record);
-  };
+  // A direct link can show the sign-in form. Only a valid session reveals editor controls.
   render = function () {
-    if (typeof route !== 'undefined' && route === 'manage' && !hasEditorSession() && !(window.MuseumEditor && window.MuseumEditor._loginRequested)) {
-      if (location.hash === '#manage' || location.hash === '#/manage') {
-        history.replaceState(null, '', (location.pathname || '') + (location.search || '') + '#home');
-      }
-      originalGo('home');
-      return;
-    }
     originalRender();
     applyCopy();
     if (typeof route !== 'undefined' && route === 'manage') renderManager();
@@ -184,17 +173,28 @@
 
   function renderManager() {
     const app = document.getElementById('app');
-    app.innerHTML = '<section class="page-head"><h1>把喜欢，慢慢写好。</h1><p>登录后修改首页文案。先保存草稿，确认后再发布，访客才能看到。</p></section><section class="cloud-panel"></section><p id="cloud-status" role="status"></p>';
+    app.innerHTML = `
+      <div class="collection-desk">
+        <section class="desk-heading"><p>收藏馆 · 编辑台</p><h1>把喜欢，<br>慢慢写好。</h1>
+          <p>在这里整理首页的文字。先保存草稿，发布后访客就能看到。</p></section>
+        <section class="cloud-panel" aria-label="收藏馆编辑"></section>
+        <p id="cloud-status" role="status"></p>
+      </div>`;
     const panel = app.querySelector('.cloud-panel');
     const status = message => { const node = document.getElementById('cloud-status'); if (node) node.textContent = message; };
 
-    if (!session) {
-      panel.innerHTML = '<form id="cloud-login"><label>登录邮箱<input name="email" type="email" autocomplete="username" required></label><label>登录密码<input name="password" type="password" autocomplete="current-password" required></label><label class="cloud-check"><input name="remember" type="checkbox">记住这台设备</label><button>登录编辑后台</button></form>';
+    if (!hasEditorSession()) {
+      panel.innerHTML = '<h2>编辑者登录</h2><form id="cloud-login"><label>登录邮箱<input name="email" type="email" autocomplete="username" required></label><label>登录密码<input name="password" type="password" autocomplete="current-password" required></label><label class="cloud-check"><input name="remember" type="checkbox">记住这台设备</label><button>登录编辑后台</button></form>';
+      if (!configured) {
+        panel.querySelector('button').disabled = true;
+        status(offlineMessage);
+      }
       panel.querySelector('form').onsubmit = async event => {
         event.preventDefault();
         const form = event.currentTarget;
         const button = form.querySelector('button');
         button.disabled = true;
+        status('正在登录…');
         try {
           session = await request('/auth/v1/token?grant_type=password', {
             method: 'POST',
@@ -204,11 +204,16 @@
             })
           }, false);
           localStorage.setItem('museum-cloud-remember', form.elements.remember.checked ? 'yes' : 'no');
-          remember();
           await loadDraft();
-          renderManager();
+          remember();
+          if (route === 'manage') renderManager();
         } catch (error) {
-          status(error.message);
+          session = null;
+          draftCopy = null;
+          draftRevision = null;
+          draftLoaded = false;
+          remember();
+          if (route === 'manage') status(error.message);
         } finally {
           button.disabled = false;
         }
@@ -216,7 +221,24 @@
       return;
     }
 
-    panel.innerHTML = '<form id="cloud-copy"><label>首页标题<textarea name="title" maxlength="100" required></textarea></label><label>首页介绍<textarea name="intro" maxlength="1000" required></textarea></label><button name="save" type="submit">保存草稿</button></form><div class="cloud-actions"><button type="button" id="cloud-publish">发布给访客</button><button type="button" id="cloud-read">读取云端文案</button><button type="button" id="cloud-preview">返回首页查看</button><button type="button" id="cloud-wish-up">上传本机愿望进度</button><button type="button" id="cloud-wish-down">合并云端愿望进度</button><button type="button" id="cloud-logout">退出编辑账号</button></div><p class="small">愿望取消也会同步。保存的是草稿；发布后，未登录的访客刷新即可读到。探索、拼图和礼物进度只预留了结构，这轮不接同步。</p>';
+    panel.innerHTML = `
+      <h2>首页文案</h2>
+      <form id="cloud-copy">
+        <label>首页标题<textarea name="title" maxlength="100" required></textarea></label>
+        <label>首页介绍<textarea name="intro" maxlength="1000" required></textarea></label>
+        <button name="save" type="submit">保存草稿</button>
+      </form>
+      <div class="cloud-actions">
+        <section><h3>发布与预览</h3>
+          <button type="button" id="cloud-read">读取云端文案</button>
+          <button type="button" id="cloud-publish">发布给访客</button>
+          <button type="button" id="cloud-preview">返回首页查看</button></section>
+        <section><h3>愿望进度</h3>
+          <button type="button" id="cloud-wish-up">上传本机愿望进度</button>
+          <button type="button" id="cloud-wish-down">合并云端愿望进度</button>
+          <p class="small">愿望取消也会同步。</p></section>
+        <button type="button" id="cloud-logout">退出编辑账号</button>
+      </div>`;
 
     const form = panel.querySelector('form');
     form.elements.title.value = draftCopy?.title || '有些偏心，\n只给你看。';
@@ -426,14 +448,16 @@
   window.MuseumEditor = {
     isLoggedIn: hasEditorSession,
     sync: syncEditorFlag,
-    openLogin() {
-      this._loginRequested = true;
-      originalGo('manage');
-    },
-    _loginRequested: false
+    openLogin() { go('manage'); }
   };
   announce();
-  if (typeof route !== 'undefined' && route === 'manage' && !hasEditorSession()) go('home');
-  loadPublishedCopy().catch(() => {});
-  if (session) loadDraft().catch(() => { draftLoaded = false; });
+  if (configured) {
+    loadPublishedCopy().catch(() => {});
+    if (session) {
+      const needsRefresh = !hasEditorSession();
+      loadDraft().then(() => {
+        if (needsRefresh && route === 'manage') renderManager();
+      }).catch(() => { draftLoaded = false; });
+    }
+  }
 })();

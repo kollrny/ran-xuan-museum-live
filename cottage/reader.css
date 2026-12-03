@@ -1,0 +1,68 @@
+.cottage-reader {
+  scroll-behavior: auto;
+}
+.cottage-reader .museum-footer,
+.cottage-reader .site-header,
+.cottage-reader body > header,
+.cottage-reader .cover-actions a[href*="cottage"] {
+  display: none !important;
+}
+.cottage-reader body {
+  margin: 0;
+  background: #f4e9da;
+}
+.cottage-reader
+  body[data-cottage-action="clock"]
+  #app
+  > *:not(.taste-layout):not(.relationship-note) {
+  display: none;
+}
+.track-controls {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+.track-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.track-controls select,
+.track-controls input {
+  max-width: 68%;
+  font: inherit;
+}
+
+.cottage-shelf {
+  padding: 32px 22px;
+  color: #573a44;
+  font-family: Georgia, serif;
+}
+.cottage-shelf h1 {
+  font-size: 2rem;
+}
+.cottage-shelf h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+}
+.cottage-shelf button {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  color: inherit;
+  background: #fff5e5;
+  border: 1px solid #cbb49d;
+  border-radius: 4px;
+  width: 100%;
+  padding: 15px;
+  margin: 9px 0;
+}
+.cottage-shelf small {
+  color: #785a60;
+}
+.cottage-reader .cottage-photo-date[hidden] {
+  display: block;
+  color: #927e77;
+  font-size: 0.75rem;
+}

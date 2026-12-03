@@ -1,398 +1,113 @@
-/* 照片房间：暖色相纸贴在米纸页上。
-   只作用于照片路由与看图器，不影响其他房间。
-   页面外壳跟随整站手账米纸；看图器仍用深色遮罩与深色控件。 */
-
-/* ---------- 本房间的外壳（浅底，继承整站色令） ---------- */
-body[data-room=photos] {
-  color: var(--ink);
-}
-
-body[data-room=photos] .nav button[aria-current=page] {
-  color: var(--copper-deep);
-  box-shadow: 0 2px var(--copper-deep);
-  font-weight: 600;
-}
-
-/* ---------- 标题 ---------- */
-.photos-head {
-  display: block;
-  max-width: none;
-  margin: 0;
-  padding: 20px 0 28px;
-}
-
-.photos-head .eyebrow {
-  color: var(--muted);
-}
-
-.photos-head h1 {
-  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
-  font-size: clamp(32px, 5vw, 52px);
-  font-weight: 600;
-  line-height: 1.42;
-  margin: 14px 0 16px;
-  color: var(--ink-strong);
-  letter-spacing: .02em;
-}
-
-.photos-head .head-row {
-  display: block;
-  max-width: 38em;
-}
-
-.photos-head p {
-  color: var(--muted);
-  line-height: 1.9;
-  margin: 0;
-  max-width: 38em;
-  font-size: 15px;
-}
-
-.photos-head .xuan {
-  color: var(--his);
-  font-weight: 600;
-}
-
-.photos-head .ran {
-  color: var(--hers);
-  font-weight: 600;
-}
-
-.photos-count {
-  flex: none;
-  font: 400 11px/1.8 sans-serif;
-  letter-spacing: .14em;
-  color: var(--muted);
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-/* ---------- 墙面上的相纸 ---------- */
-.gallery--wall {
-  display: block;
-  columns: 3;
-  column-gap: 30px;
-  padding: 0 0 70px;
-}
-
-.gallery--wall .photo {
-  break-inside: avoid;
-  margin: 0 0 28px;
-  padding: 12px 12px 0;
-  background: linear-gradient(178deg, #f0e7d8, #e6d5b7 68%, #dcc6a3);
-  border: 1px solid color-mix(in srgb, var(--copper-deep) 48%, transparent);
-  border-radius: 1px;
-  box-shadow:
-    0 12px 26px rgba(120, 90, 50, .16),
-    0 2px 6px rgba(120, 90, 50, .08),
-    0 1px 0 #fffdf5aa inset;
-  transform: rotate(var(--tilt, -.5deg));
-  transition: transform .45s cubic-bezier(.2, .75, .28, 1), box-shadow .45s;
-}
-
-.gallery--wall .photo:nth-child(3n+1) { --tilt: -.55deg; }
-.gallery--wall .photo:nth-child(3n+2) { --tilt: .4deg; }
-.gallery--wall .photo:nth-child(3n) { --tilt: -.2deg; }
-
-.gallery--wall .photo:hover {
-  transform: rotate(0deg) translateY(-4px);
-  box-shadow:
-    0 18px 32px rgba(120, 90, 50, .20),
-    0 4px 10px rgba(120, 90, 50, .10),
-    0 1px 0 #fffdf5aa inset;
-}
-
-.gallery--wall .photo button {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: hidden;
-  cursor: zoom-in;
-  box-shadow: inset 0 0 0 1px rgba(36, 32, 29, .12);
-}
-
-.gallery--wall .photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: #e6d5b7;
-  transition: transform .6s ease;
-}
-
-.gallery--wall .photo img.is-missing {
-  min-height: 200px;
-  object-fit: none;
-  visibility: hidden;
-}
-
-.gallery--wall .photo-missing-label,
-.photo-viewer .photo-missing-label {
-  position: absolute;
-  inset: 0;
+/* Photo album and its full-image viewer. */
+.album-cover {
+  --album-blue: var(--violet-ink);
   display: grid;
-  place-items: center;
-  padding: 16px;
-  font-size: 13px;
-  letter-spacing: .08em;
-  color: var(--copper-deep, #73513a);
-  pointer-events: none;
-}
-
-.photo-viewer #photo-full.is-missing {
-  min-width: 200px;
-  min-height: 240px;
-  visibility: hidden;
-}
-
-.gallery--wall .photo button:hover img {
-  transform: scale(1.03);
-}
-
-.gallery--wall .photo figcaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 13px 4px 14px;
-  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Noto Serif SC", serif;
-  font-size: 12px;
-  letter-spacing: .02em;
-  color: var(--ink-strong);
-}
-
-.gallery--wall .photo figcaption b {
-  flex: none;
-  font: 400 10px/1 Georgia, serif;
-  letter-spacing: .12em;
-  color: var(--copper-deep);
-}
-
-.gallery--wall .photo:focus-within {
-  outline: 2px solid var(--copper);
-  outline-offset: 5px;
-}
-
-/* 墙面末尾的手写便条，顺带把最后一列的空档补上 */
-.gallery--wall .photo-note {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr) minmax(165px, 29%);
   align-items: center;
-  justify-content: center;
-  min-height: 320px;
-  padding: 86px 26px 34px;
-  background:
-    url("assets/rabbit-line.svg") center 28px / 54px no-repeat,
-    linear-gradient(178deg, #f0e7d8, #e6d5b7 70%, #dcc6a3);
-  border: 1px dashed color-mix(in srgb, var(--copper-deep) 62%, transparent);
-  box-shadow:
-    0 12px 26px rgba(120, 90, 50, .16),
-    0 2px 6px rgba(120, 90, 50, .08);
-  --tilt: -1.1deg;
-}
-
-.gallery--wall .photo-note p {
-  margin: 0;
-  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Noto Serif SC", serif;
-  font-size: 15px;
-  line-height: 2.15;
-  color: var(--ink-strong);
-  text-align: center;
-  letter-spacing: .04em;
-}
-
-.gallery--wall .photo-note small {
-  display: block;
-  margin-top: 16px;
-  font: italic 400 11px/1.6 Georgia, serif;
-  letter-spacing: .16em;
-  color: var(--copper-deep);
-}
-
-/* ---------- 看图器：深色遮罩与深色控件保留 ---------- */
-.photo-viewer {
-  width: max-content;
-  max-width: min(1080px, 94vw);
-  max-height: 96svh;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #f0e7d8;
-}
-
-.photo-viewer::backdrop {
-  background: #171514f0;
-  backdrop-filter: blur(9px);
-}
-
-/* 相框直接长在图片上，尺寸由脚本按视口算好，避免空白相纸。 */
-.viewer-frame {
+  gap: 32px;
+  padding: clamp(28px, 4vw, 55px) clamp(22px, 5vw, 72px);
+  border: 1px solid #c4acd0;
+  border-radius: 6px;
+  background: var(--lavender-mist);
+  color: var(--album-blue);
   position: relative;
-  display: flex;
-  justify-content: center;
+  isolation: isolate;
+  overflow: hidden;
 }
-
-.viewer-frame img {
-  display: block;
-  padding: 13px 13px 0;
-  background: linear-gradient(178deg, #f0e7d8, #e6d5b7);
-  border: 1px solid #73513a99;
-  box-shadow: 0 30px 70px #000000a6;
+.album-cover::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background:radial-gradient(ellipse at 83% 30%,#fff2e7ab,transparent 53%),linear-gradient(160deg,transparent,#ac7dc14a);
+  opacity: 1;
 }
-
-.viewer-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 6px 6px;
-  color: #f0e7d8;
+.album-cover .album-byline, .album-toolbar > span, .album-end {
+  font: 500 14px/1.7 "Microsoft YaHei", "PingFang SC", sans-serif;
 }
-
-.viewer-meta {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 0;
+.album-cover .album-byline { margin: 0 0 12px; letter-spacing: .1em; color: #654c71; }
+.album-cover h1 { margin: 0; color: var(--velvet); font: 500 var(--room-title-size)/1.26 var(--display-face); letter-spacing: .01em; }
+.album-cover p:last-child { margin: 15px 0 0; max-width: 31em; color: #624e6b; text-wrap: pretty; }
+.album-camera {
+  display: block; width: 100%; max-width: 274px; height: auto; place-self: center;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 64% 62%, black 57%, transparent 92%);
 }
+.album-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 26px 0 17px; border-bottom: 1px solid #c8adc9; }
+.album-toolbar > span { color: var(--deep-rose-brown); }
+.album-toolbar b { margin-left: .6em; font: italic 16px Georgia,serif; color: var(--violet-ink); }
+.album-layout { display: flex; gap: 1px; padding: 2px; border: 1px solid #c8adc9; background: var(--lavender-mist); border-radius: 5px; }
+.album-layout button { padding: 5px 14px; border: 0; min-height: 40px; background: transparent; color: var(--violet-ink); font-size: 13px; border-radius: 3px; }
+.album-layout button[aria-pressed=true] { background: var(--wine); color: var(--candle-paper); }
+.album-prints { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px,2.3vw,32px); padding: 28px 0 10px; }
+.album-print { min-width: 0; margin: 0; padding: clamp(7px,1vw,13px); border: 1px solid #ccb8cc; background: var(--candle-paper); box-shadow: 1px 5px 14px #552e621f; transition: border-color var(--duration-tick) var(--ease-twilight), box-shadow var(--duration-tick) var(--ease-twilight); }
+.album-print button { position: relative; display: block; width: 100%; aspect-ratio: 1/1.05; padding: 0; border: 0; overflow: hidden; border-radius: 0; background: #dbc9e7; cursor: zoom-in; }
+.album-print picture { display:block; width:100%; height:100%; }
+.album-print img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .album-print:hover { border-color: #9d6d9f; box-shadow: 1px 6px 16px #552e6235; } }
+.album-print figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 1px 1px; color: var(--deep-rose-brown); font: 16px/1.5 Georgia,"Songti SC","SimSun",serif; }
+.album-print figcaption small { flex: none; font: 600 12px/1.5 var(--roman-face); color: var(--violet-ink); letter-spacing: .06em; }
+.album-prints[data-layout=index] { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 28px; }
+.album-prints[data-layout=index] .album-print { display: grid; grid-template-columns: 72px minmax(0,1fr); align-items: center; gap: 17px; border: 0; box-shadow: none; border-bottom: 1px solid #cdb8cc; background: transparent; padding: 12px 0; }
+.album-prints[data-layout=index] button { aspect-ratio: 1; }
+.album-prints[data-layout=index] figcaption { padding: 0; }
+.album-end { margin: 24px 0 0; color: var(--dusk-muted); text-align: center; padding: 24px; }
+.album-print .is-missing { visibility: hidden; }
+.photo-missing-label { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; color: var(--deep-rose-brown); }
 
-.viewer-meta span {
-  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Noto Serif SC", serif;
-  font-size: 14px;
-  letter-spacing: .03em;
-  color: #f0e7d8;
+#lightbox.photo-viewer {
+  width: max-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain;
+  margin: auto; border: 1px solid #b997a7; border-radius: 5px; padding: 10px;
+  color: #f8f5e9; background: var(--nocturne); box-shadow: 0 15px 44px #160c1c65;
 }
-
-.viewer-meta small {
-  font: 400 10px/1 Georgia, serif;
-  letter-spacing: .16em;
-  color: #bdb1a3;
-}
-
-.viewer-nav {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid #73513a;
-  border-radius: 50%;
-  background: #24201d;
-  color: #f0e7d8;
-  font-size: 15px;
-  line-height: 1;
-}
-
-.viewer-nav:hover {
-  border-color: #c7a07b;
-  background: #2e2724;
-}
-
-.viewer-nav[disabled] {
-  opacity: .32;
-  cursor: default;
-}
-
-#close-photo {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #73513a;
-  border-radius: 1px;
-  background: none;
-  color: #bdb1a3;
-  font-size: 12px;
-  letter-spacing: .06em;
-}
-
-#close-photo:hover {
-  border-color: #c7a07b;
-  color: #f0e7d8;
-}
-
-.photo-viewer .hint {
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  color: #bdb1a3;
-  text-align: center;
-  padding: 2px 0 4px;
-}
-
-/* ---------- 手机 ---------- */
-@media (max-width: 650px) {
-  .photos-head { padding: 14px 0 26px; }
-  .photos-head h1 { font-size: clamp(30px, 8.6vw, 40px); }
-  .photos-head .head-row { max-width: none; }
-  .gallery--wall { display: block; columns: 2; column-gap: 15px; padding-bottom: 52px; }
-  .gallery--wall .photo {
-    margin-bottom: 16px;
-    padding: 8px 8px 0;
-    transform: rotate(var(--tilt, -.35deg));
-  }
-  .gallery--wall .photo:nth-child(3n+1) { --tilt: -.35deg; }
-  .gallery--wall .photo:nth-child(3n+2) { --tilt: .28deg; }
-  .gallery--wall .photo:nth-child(3n) { --tilt: 0deg; }
-  .gallery--wall .photo figcaption { padding: 10px 2px 11px; font-size: 11px; gap: 8px; }
-  .gallery--wall .photo figcaption b { font-size: 9px; }
-  .gallery--wall .photo-note {
-    min-height: 210px;
-    padding: 64px 16px 22px;
-    background-size: 44px, auto;
-    background-position: center 18px, 0 0;
-  }
-  .gallery--wall .photo-note p { font-size: 12.5px; line-height: 2; }
-  .gallery--wall .photo-note small { margin-top: 10px; font-size: 10px; }
-  .gallery-note { margin: -24px 0 52px; }
-  .photo-viewer { max-width: 96vw; }
-  .viewer-frame img { padding: 9px 9px 0; }
-  .viewer-bar { flex-wrap: wrap; gap: 10px; padding: 12px 4px 4px; }
-  .viewer-meta { order: 1; flex: 1 1 100%; }
-  .viewer-nav { order: 2; }
-  #close-photo { order: 3; margin-left: auto; }
+#lightbox.photo-viewer::backdrop { background: #201526eb; }
+.photo-viewer .viewer-frame { position: relative; display: grid; place-items: center; margin: 0; width: min(940px, calc(100vw - 48px)); height: clamp(110px, min(69dvh, calc(100dvh - 156px)), 740px); background: #211828; touch-action: pan-y; }
+.photo-viewer #photo-full { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: auto; padding: 0; border: 0; border-radius: 0; object-fit: contain; }
+.photo-viewer #photo-full.is-missing { visibility: hidden; }
+.photo-viewer .photo-missing-label { color: #f8f2dc; }
+.photo-viewer .viewer-frame[aria-busy=true] img { visibility: hidden; }
+#lightbox .viewer-frame[aria-busy=true]::after { content: "正在载入照片…"; display: block; position: absolute; left: 10px; bottom: 8px; color: #fff; background: #4a3048e0; padding: 3px 7px; font-size: 12px; }
+.photo-viewer .viewer-bar { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px auto; align-items: center; gap: 14px; padding: 12px 2px 2px; }
+.photo-viewer .viewer-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.photo-viewer #photo-caption { color: #faf8e9; font: 17px/1.45 Georgia,"Songti SC","SimSun",serif; }
+.photo-viewer #photo-index { color: #ddc1dc; font: 12px/1.4 Georgia,serif; letter-spacing: .08em; }
+.photo-viewer button { min-height: 44px; color: #fffbed; background: var(--wine); border: 1px solid #b792aa; border-radius: 4px; box-shadow: none; }
+.photo-viewer .viewer-nav { height: 44px; width: 44px; padding: 0; }
+.photo-viewer #close-photo { padding: 8px 12px; }
+.photo-viewer .hint { margin: 3px 0; text-align: center; font-size: 11px; color: #e8cde4; }
+#lightbox.viewer-opening { animation: photo-viewer-in var(--duration-preview) var(--ease-twilight) both; }
+#lightbox.viewer-closing { animation: photo-viewer-out var(--duration-tick) ease-in both; }
+@keyframes photo-viewer-in { from { opacity:0; transform:translateY(4px); } }
+@keyframes photo-viewer-out { to { opacity:0; transform:translateY(3px); } }
+@media (max-width: 700px) {
+  .album-cover { grid-template-columns: minmax(0,1fr) 24%; gap: 0; padding: 24px 16px; }
+  .album-cover h1 { font-size: clamp(28px,6.5vw,38px); }
+  .album-cover .album-byline { font-size: 12px; }
+  .album-cover p:last-child { font-size: 13px; }
+  .album-camera { width: 125%; max-width: none; justify-self: end; }
+  .album-toolbar { padding-top: 16px; }
+  .album-layout button { min-height: 44px; }
+  .album-prints { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 10px; padding-top: 18px; }
+  .album-print figcaption { align-items: start; font-size: 13px; gap: 5px; }
+  .album-print figcaption small { font-size: 10px; }
+  .album-prints[data-layout=index] { grid-template-columns: minmax(0,1fr); }
+  .album-end { padding: 16px 0; font-size: 13px; }
+  .photo-viewer .viewer-bar { grid-template-columns: 44px 44px minmax(0,1fr); gap: 8px; }
+  .photo-viewer .viewer-meta { grid-area: 1/1/2/-1; justify-content: space-between; }
+  .photo-viewer #close-photo { justify-self: end; }
   .photo-viewer .hint { display: none; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .gallery--wall .photo { transform: none; transition: none; }
-  .gallery--wall .photo img { transition: none; }
+  .album-print img, #lightbox.photo-viewer { transition: none; animation: none; }
 }
-
-/* 看图器动效专项：只用透明度和极小位移，不改字体、遮罩颜色或柜体。 */
-#lightbox.photo-viewer.viewer-opening {
-  animation: photo-viewer-in 220ms cubic-bezier(.2,.7,.3,1) both;
+body[data-room=photos] { background: linear-gradient(var(--lavender-mist), var(--rose-cream) 74rem, var(--warm-cream)); }
+.album-prints:not([data-layout=index]) .album-print { position:relative; padding-top:clamp(16px,1.8vw,26px); }
+.album-prints:not([data-layout=index]) .album-print::before {
+  content:"";
+  position:absolute;
+  top:6px;
+  left:11px;
+  right:11px;
+  height:5px;
+  background: radial-gradient(ellipse 2.5px 1.5px at center, #aa89b2 95%, transparent) left center / 13px 5px repeat-x;
+  opacity:.62;
 }
-#lightbox.photo-viewer.viewer-opening::backdrop {
-  animation: photo-veil-in 220ms ease-out both;
-}
-#lightbox.photo-viewer.viewer-closing {
-  animation: photo-viewer-out 160ms ease-in both;
-}
-#lightbox.photo-viewer.viewer-closing::backdrop {
-  animation: photo-veil-out 160ms ease-in both;
-}
-@keyframes photo-viewer-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes photo-viewer-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(4px); }
-}
-@keyframes photo-veil-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes photo-veil-out { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  #lightbox.photo-viewer,
-  #lightbox.photo-viewer::backdrop,
-  #lightbox.photo-viewer *,
-  #lightbox.photo-viewer *::before,
-  #lightbox.photo-viewer *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  #lightbox.photo-viewer { transform: none !important; opacity: 1 !important; }
-  .gallery--wall .photo:hover { transform: none !important; }
-  .gallery--wall .photo button:hover img { transform: none !important; }
-}
+.album-print:focus-within { border-color:var(--wine); box-shadow: 1px 6px 16px #552e6235; }
+.photo-viewer :focus-visible { outline-color:var(--champagne); }

@@ -228,7 +228,7 @@
   inset: -35% -45%;
   background: radial-gradient(ellipse, #f5d7aa28, transparent 67%);
   opacity: var(--light);
-  transition: opacity .7s;
+  transition: opacity var(--duration-fast) var(--ease-twilight);
   transform: translateZ(-70px);
   pointer-events: none;
 }

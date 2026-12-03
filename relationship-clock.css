@@ -1,0 +1,174 @@
+/* Anniversary strip, set between the cover and the collection index. */
+.relationship-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  margin-block-start: clamp(18px, 2.4vw, 32px);
+  background: var(--rose-veil);
+  border: 1px solid var(--rose-edge);
+  border-radius: 7px;
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+
+.relationship-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 22px;
+  padding: clamp(18px, 2.6vw, 33px);
+  background: linear-gradient(125deg, var(--deep-rose-brown), #412937 82%);
+  box-shadow: inset 0 0 0 1px #d7b77d6b, inset 0 0 0 5px #381f312e;
+  color: var(--warm-cream);
+}
+
+.relationship-day, .relationship-upcoming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  font: 500 15px/1.45 var(--display-face);
+}
+.relationship-day[hidden], .relationship-upcoming[hidden] { display: none; }
+.relationship-day strong {
+  color: #ffdfb7;
+  font: 500 clamp(46px, 4.45vw, 64px)/.96 var(--roman-face);
+  letter-spacing: -.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.relationship-dial { min-width: 0; }
+.relationship-clock {
+  font: 500 24px/1.25 var(--roman-face);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: #ffe7cb;
+}
+.relationship-clock span { display: inline-block; inline-size: 2.1ch; text-align: center; }
+.relationship-origin {
+  margin: 5px 0 0;
+  color: #f3d2d7;
+  font: 12px/1.55 var(--body-face);
+}
+.relationship-origin time { white-space: nowrap; }
+
+.birthday-tickets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 14px);
+  padding: clamp(8px, 1.15vw, 15px);
+}
+.birthday-ticket {
+  --ticket-edge: #cba3aa;
+  --person-color: var(--hers);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 2px;
+  padding: 14px clamp(10px, 1.6vw, 22px);
+  border: 1px solid var(--ticket-edge);
+  border-radius: 3px 13px 3px 3px;
+  background: var(--candle-paper);
+  color: var(--velvet);
+  overflow: hidden;
+}
+.birthday-ticket.xuan {
+  --ticket-edge: #b7a7c4;
+  --person-color: var(--his);
+  background: #eee1ed;
+}
+.birthday-name {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--person-color);
+  font: 700 13px/1.5 var(--body-face);
+}
+.birthday-name::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.birthday-date {
+  display: block;
+  font: 500 clamp(21px, 2.3vw, 33px)/1.25 var(--roman-face);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.birthday-date span { margin-left: .12em; font: 500 .48em var(--body-face); }
+.birthday-remaining { font: 13px/1.45 var(--body-face); color: var(--dusk-muted); }
+.birthday-greeting {
+  margin: 4px 0 0;
+  color: var(--wine);
+  font: 650 clamp(13px, 1.4vw, 17px)/1.45 var(--body-face);
+}
+.birthday-ticket[data-today=true] {
+  border-color: #ae7a45;
+  background: linear-gradient(140deg, #ffefd4, #f4dbca);
+  box-shadow: inset 0 0 0 2px #d7b77d66;
+}
+.birthday-ticket[data-today=true] .birthday-remaining { color: var(--wine); }
+.birthday-petals { pointer-events: none; position: absolute; inset: 0; z-index: 1; }
+.birthday-petals i {
+  position: absolute;
+  inset: 30% 23% auto auto;
+  width: 8px;
+  height: 12px;
+  border-radius: 70% 40% 75% 25%;
+  background: #bc6879;
+  opacity: 0;
+}
+.birthday-petals i:nth-child(1) { --flight-x: -50px; --flight-y: -21px; --petal-angle: -69deg; }
+.birthday-petals i:nth-child(2) { --flight-x: -33px; --flight-y: 30px; --petal-angle: 75deg; background: #c5914c; }
+.birthday-petals i:nth-child(3) { --flight-x: 24px; --flight-y: -24px; --petal-angle: 133deg; background: #bd6e81; }
+.birthday-petals i:nth-child(4) { --flight-x: 24px; --flight-y: 41px; --petal-angle: -94deg; background: #971f47; }
+.birthday-petals i:nth-child(5) { --flight-x: -6px; --flight-y: 54px; --petal-angle: 55deg; background: #d39c63; }
+.birthday-celebrating .birthday-petals i { animation: birthday-petal var(--duration-birthday) var(--ease-twilight) both; }
+.birthday-celebrating::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid #ce9a4d;
+  background: radial-gradient(at 85% 30%, #fff6df, transparent 68%);
+  animation: birthday-glow var(--duration-birthday) var(--ease-twilight) both;
+}
+@keyframes birthday-petal {
+  0% { transform: translate(0, 0) scale(.45); opacity: 0; }
+  18% { opacity: .98; }
+  100% { transform: translate(var(--flight-x), var(--flight-y)) rotate(var(--petal-angle)); opacity: 0; }
+}
+@keyframes birthday-glow {
+  0%, 100% { opacity: 0; }
+  28% { opacity: 1; }
+}
+
+[data-reading-size=large] .relationship-day { font-size: 17px; }
+[data-reading-size=large] :is(.relationship-origin,.birthday-name,.birthday-remaining) { font-size: 15px; }
+[data-reading-size=large] .birthday-greeting { font-size: 17px; }
+
+@media (max-width: 790px) {
+  .relationship-note { grid-template-columns: 1fr; }
+  .relationship-time { justify-content: center; text-align: center; }
+  .relationship-day { justify-content: center; }
+}
+@media (max-width: 490px) {
+  .relationship-time { display: grid; gap: 10px; padding: 18px 10px; }
+  .relationship-clock { font-size: 22px; }
+  .birthday-ticket { padding-block: 12px; }
+}
+@media (max-width: 290px) {
+  .birthday-tickets { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .birthday-celebrating::after, .birthday-celebrating .birthday-petals i { animation: none; }
+}
+[data-quiet=true] .birthday-celebrating::after,
+[data-quiet=true] .birthday-celebrating .birthday-petals i { animation: none; }

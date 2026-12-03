@@ -45,7 +45,7 @@
     const hersCards = hersLetters.map(l => mailCard(l, false)).join('');
 
     const hers = hersLetters.length
-      ? '<div class="letter-shelves">' + hersCards + '</div>'
+      ? '<div class="letter-shelves" data-sender="hers">' + hersCards + '</div>'
       : '<section class="letter-empty">' +
         '<span class="eyebrow">留一个位置</span>' +
         '<h2>你的来信，<br>也在这里等着。</h2>' +
@@ -56,7 +56,7 @@
       '<header class="letter-room-head">' +
         '<span class="eyebrow"><span class="xuan">盛梓轩</span> &amp; <span class="ran">方然</span> · 信件室</span>' +
         '<h1>有些喜欢，<br>想慢慢写给你。</h1>' +
-        '<p>写下来的话，都好好收在这里。四封的位置先留好，写好的随时可以拆开。</p>' +
+        '<p>写下来的话，都好好收在这里。挑一封，慢慢拆开。</p>' +
       '</header>' +
       '<nav class="letter-directions" aria-label="来信方向">' +
         '<button type="button" data-direction="mine" aria-pressed="' + (direction === 'mine') + '">我写给你的 <b>' + mine.length + '</b></button>' +
@@ -93,7 +93,7 @@
         '<section class="letter-opening">' +
           '<div class="letter-desk" data-open="false">' +
             '<div class="opening-mail">' +
-              '<div class="mail-paper">' +
+              '<div class="mail-paper" id="opening-paper" aria-hidden="true">' +
                 '<small>' + esc(t.ordinal) + '</small>' +
                 '<p class="mail-preview">' + esc(preview(l)) + '</p>' +
                 '<span class="mail-sign">' + esc(writerOf(l)) + '</span>' +
@@ -104,7 +104,7 @@
           '</div>' +
         '</section>' +
         '<div class="mail-open-actions">' +
-          '<button type="button" id="unseal-letter" aria-expanded="false">拆开信封</button>' +
+          '<button type="button" id="unseal-letter" aria-expanded="false" aria-controls="opening-paper">拆开信封</button>' +
           '<button type="button" id="read-open-letter" hidden>展开读这封信 →</button>' +
         '</div>' +
       '</div>';
@@ -121,10 +121,11 @@
       const desk = d.querySelector('.letter-desk');
       const opened = desk.dataset.open !== 'true';
       desk.dataset.open = String(opened);
+      d.querySelector('.mail-paper').setAttribute('aria-hidden',String(!opened));
       unsealBtn.setAttribute('aria-expanded', String(opened));
       unsealBtn.textContent = opened ? '收回信纸' : '拆开信封';
       readBtn.hidden = !opened;
-      if (opened) readBtn.focus({ preventScroll: true });
+      // The next Tab reaches the now-visible reading action.
     };
     readBtn.onclick = () => {
       d.close();
@@ -134,6 +135,36 @@
     d.showModal();
     unsealBtn.focus({ preventScroll: true });
   }
+
+  // Store a paragraph only after the reader has reached the letter body.
+  // Opening a letter scrolls the app to its heading and must retain the previous bookmark.
+  let bookmarkSession;
+  let bookmarkFrame = 0;
+
+  function saveReadingPosition() {
+    bookmarkFrame = 0;
+    if (!bookmarkSession || route !== 'read' || reading !== bookmarkSession.id) return;
+    const { paragraphs } = bookmarkSession;
+    const top = Math.max(42, (document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0) + 12);
+    if (!paragraphs.length || paragraphs[0].getBoundingClientRect().top > top) return;
+    let low = 0;
+    let high = paragraphs.length - 1;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (paragraphs[middle].getBoundingClientRect().bottom < top) low = middle + 1;
+      else high = middle;
+    }
+    const value = paragraphs[low].id;
+    if (value === bookmarkSession.last) return;
+    try {
+      localStorage.setItem('museum-read-' + reading, value);
+      bookmarkSession.last = value;
+    } catch {}
+  }
+  window.addEventListener('scroll', () => {
+    if (route === 'read' && !bookmarkFrame) bookmarkFrame = requestAnimationFrame(saveReadingPosition);
+  }, {passive:true});
+  window.addEventListener('pagehide', saveReadingPosition);
 
   function reader() {
     const l = letters.find(x => x.id === reading);
@@ -153,7 +184,7 @@
         '<button type="button" class="text-btn" data-go="letters">← 回到信件室</button>' +
         '<button type="button" class="text-btn" id="resume"' + (saved ? '' : ' hidden') + '>回到上次读到的位置</button>' +
       '</div>' +
-      '<article class="reader reader--letter">' +
+      '<article class="reader reader--letter" data-sender="' + fromOf(l) + '">' +
         '<header class="letter-head">' +
           '<span class="eyebrow">' + esc(t.ordinal) + ' · ' + esc(dateOf(l)) + '</span>' +
           '<h1>' + esc(t.headline) + '</h1>' +
@@ -167,15 +198,24 @@
         '</div>' +
       '</article>';
 
-    app.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => go(b.dataset.go); });
+    app.querySelectorAll('[data-go="letters"]').forEach(button => {
+      button.onclick = () => {
+        direction = fromOf(l);
+        go('letters');
+        const card = [...app.querySelectorAll('[data-open-mail]')].find(item => item.dataset.openMail === l.id);
+        (card || app.querySelector('[aria-pressed="true"][data-direction]'))?.focus();
+      };
+    });
+    bookmarkSession = { id: l.id, paragraphs: app.querySelectorAll('.letter-body p[id]'), last: saved };
     const resume = app.querySelector('#resume');
     if (resume) resume.onclick = () => {
-      document.getElementById(saved)?.scrollIntoView({ block: 'center' });
+      document.getElementById(saved)?.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
   }
 
   const prior = render;
   render = function () {
+    bookmarkSession = null;
     prior();
     if (route === 'letters') room();
     else if (route === 'read') reader();

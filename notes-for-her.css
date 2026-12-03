@@ -1,4 +1,4 @@
-/* 「写给她」——和信件室同一张暖纸。原话等用户发来，不预写留言。 */
+/* 「写给她」和信件室共用暖纸。 */
 
 body[data-room="for-her"] {
   background: var(--bg);
@@ -147,6 +147,12 @@ body[data-room="for-her"] {
   line-height: 1.95;
   color: var(--ink);
   white-space: pre-wrap;
+}
+
+.for-her-audio {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
 }
 
 .for-her-card-actions {
