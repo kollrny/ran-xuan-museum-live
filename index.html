@@ -9,14 +9,13 @@
   <title>Ran &amp; Xuan / 爱 · 玫暮小屋</title>
   <link rel="icon" href="assets/star-doodle.svg">
   <link rel="stylesheet" href="house/house.css">
-  <script type="importmap">{"imports":{"three":"./house/vendor/three.module.js","three/addons/":"./house/vendor/addons/"}}</script>
 </head>
 <body>
   <main id="world" aria-label="第一人称小屋">
     <canvas id="view" tabindex="0" aria-label="小屋视角，拖动观察，WASD 或方向键移动，E 使用物件"></canvas>
     <header class="masthead">
       <div><a href="./" class="wordmark">Ran <i>&amp;</i> Xuan</a><div id="room-name" class="location">魔法中庭住宅</div></div>
-      <div class="toolbar">
+      <div class="toolbar"><a id="open-museum-lite" class="access-link" href="museum.html">网页版</a>
         <button id="help" class="quiet" type="button" aria-controls="guide">怎么走</button>
         <label class="stop">去往<select id="room-select" aria-label="去往房间" disabled></select></label>
       </div>
@@ -33,8 +32,8 @@
       <button type="button" data-code="KeyS" aria-label="后退">↓</button>
       <button type="button" data-code="KeyD" aria-label="右移">→</button>
     </div>
-    <div id="status" role="status">正在点亮中庭…</div>
-    <noscript><div class="noscript">请启用 JavaScript 后进入小屋。<a href="museum.html">打开原收藏馆</a></div></noscript>
+    <section id="status" aria-label="进入小岛"><span id="load-message" role="status">正在准备第一人称小岛…</span><div class="access-actions"><a class="access-link" href="museum.html">先打开网页版收藏馆</a><button id="retry" type="button" class="quiet" hidden>重试 3D</button></div></section><p id="upgrade-notice" role="status" hidden></p>
+    <noscript><style>#load-message{display:none}#status{top:58%}</style></noscript>
   </main>
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog">
@@ -43,7 +42,7 @@
       <dt>移动</dt><dd>电脑用 W A S D 或方向键，手机按住左下方向键。</dd>
       <dt>操作</dt><dd>靠近物件，把光点放到视野中央。点物件、点屏幕上的提示或按 E。书房电脑可打开整个收藏馆。</dd>
       <dt>去往别处</dt><dd>可走楼梯到二层，也可用右上方菜单到各房间的第一人称站位。</dd></dl>
-      <button class="primary" autofocus>开始漫步</button>
+      <button class="primary" autofocus>开始漫步</button><button id="full-scenery" type="button" class="quiet" hidden>加载完整岛景</button>
     </form>
   </dialog>
   <dialog id="reader" aria-labelledby="reader-title">
@@ -52,6 +51,6 @@
     <p id="reader-copy" hidden></p>
     <iframe id="museum-frame" title="Ran 与 Xuan 的原收藏馆" allow="autoplay"></iframe>
   </dialog>
-  <script type="module" src="house/src/house.js"></script>
+  <script data-house-module type="module" src="house/src/runtime.js"></script><script src="house/src/access.js"></script>
 </body>
 </html>

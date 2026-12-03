@@ -9,6 +9,10 @@ import { reader } from "./reader.js";
 
 const canvas=document.querySelector("#view");
 const status=document.querySelector("#status");
+const loadMessage=document.querySelector("#load-message");
+const notice=document.querySelector("#upgrade-notice");
+const retryButton=document.querySelector("#retry");
+const worldRoot=document.querySelector("#world");
 const select=document.querySelector("#room-select");
 const label=document.querySelector("#room-name");
 const use=document.querySelector("#use");
@@ -16,7 +20,7 @@ const hint=document.querySelector("#movement-tip");
 const marker=document.querySelector("#marker");
 const pad=document.querySelector("#pad");
 const guide=document.querySelector("#guide");
-const low=matchMedia("(pointer:coarse)").matches||innerWidth<720;
+const low=matchMedia("(pointer:coarse)").matches||innerWidth<720||navigator.connection?.saveData===true;
 const testing=new URLSearchParams(location.search).has("survey");
 const keys=new Set();
 const camera=new T.PerspectiveCamera(low?68:63,1,.045,220);
@@ -39,7 +43,7 @@ const blockingMeshes=[];
 let renderTime=0, lastTime=0,lastTargetCheck=0;
 let x=rooms[0].foot[0],y=rooms[0].foot[1],z=rooms[0].foot[2],yaw=0,pitch=0;
 let anchors={},landscape,viewReady=false,current,currentRoom,drag=null;
-let renderer;
+let renderer,roomsRequested=false,lastRendered=0;
 const chooseHeight=.276;
 const content=reader(()=>{resetInput();canvas.focus({preventScroll:true});});
 function resetInput(){keys.clear();drag=null;}
@@ -96,6 +100,7 @@ function visit(id){
   orient(entry.look);
   setPose();
   updateTarget(performance.now(),true);
+  if(entry.id!=="path"&&entry.id!=="mail")roomLayers();
   canvas.focus({preventScroll:true});
 }
 for(const room of rooms)select.add(new Option(room.label,room.id));
@@ -195,7 +200,16 @@ canvas.addEventListener("pointerup",(e)=>{
 });
 for(const event of ["pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>drag=null);
 
-async function getModel(name){return (await gltf.loadAsync(modelURL(name+".glb"))).scene;}
+async function getModel(name){
+  const url=modelURL(name+".glb");
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),24000);
+  try {
+    const response=await fetch(url,{signal:controller.signal});
+    if(!response.ok)throw Error(name+" HTTP "+response.status);
+    return (await gltf.parseAsync(await response.arrayBuffer(),new URL(".",url).href)).scene;
+  } finally {clearTimeout(timeout);}
+}
 function adjust(g){
   g.traverse(o=>{
     if(!o.isMesh)return;
@@ -241,25 +255,61 @@ function indexGarden(g){
     }
   });
 }
-function indexExterior(){
-  scene.updateMatrixWorld(true);
-  scene.traverse(o=>{
+function indexExterior(group){
+  group.updateMatrixWorld(true);
+  group.traverse(o=>{
     if(!o.isMesh)return;
     if(o.name.startsWith("Island_Terrain")||o.name.startsWith("Garden_Path"))nav.add(o,o.matrixWorld,true,false);
     if(o.name.startsWith("Mailbox"))nav.add(o,o.matrixWorld,false,true);
   });
 }
+function reduceGarden(garden){
+  if(!low)return;
+  const transform=new T.Matrix4(),color=new T.Color();
+  garden.traverse(node=>{
+    if(!node.isInstancedMesh||node.name.startsWith("stone"))return;
+    const stride=/^rose|^lavender|^bells|^daisy|^grass/.test(node.name)?4:2;
+    let kept=0;
+    for(let i=0;i<node.count;i+=stride){
+      node.getMatrixAt(i,transform);
+      if(node.instanceColor){node.getColorAt(i,color);node.setColorAt(kept,color);}
+      node.setMatrixAt(kept++,transform);
+    }
+    node.count=kept;node.instanceMatrix.needsUpdate=true;
+    if(node.instanceColor)node.instanceColor.needsUpdate=true;
+    node.computeBoundingSphere();
+  });
+}
+function markLoaded(name,model){
+  renderParts.set(name,model);
+  canvas.dataset.loaded=[...renderParts.keys()].join(",");
+}
+function warnOptional(error){
+  console.warn("Optional island content:",error);
+  notice.textContent="部分装饰暂未加载，仍可游览或打开网页版。";
+  notice.hidden=false;
+}
+async function details(){
+  const gardenTask=getModel("garden").then(garden=>{
+    scene.add(garden);
+    indexGarden(garden);reduceGarden(garden);markLoaded("garden",garden);
+  });
+  const craftTask=landscape.outdoorCraft().then(craft=>{
+    indexExterior(craft);markLoaded("craft",craft);
+  });
+  for(const result of await Promise.allSettled([gardenTask,craftTask])){
+    if(result.status==="rejected")warnOptional(result.reason);
+  }
+
+}
 async function roomLayers(){
-  for(const name of ["salon","study","music","upstairs"]){
+  if(roomsRequested)return;
+  roomsRequested=true;
+  for(const name of ["study","salon","music","upstairs"]){
     try{
       const g=adjust(await getModel(name));
-      scene.add(g);renderParts.set(name,g);
-      canvas.dataset.loaded=[...renderParts.keys()].join(",");
-    } catch(error) {
-      console.error("Interior asset",name,error);
-      status.hidden=false;
-      status.textContent="有房间尚未加载，请重载页面再试。";
-    }
+      scene.add(g);markLoaded(name,g);
+    } catch(error) {warnOptional(error);}
   }
 }
 function animate(time){
@@ -273,10 +323,12 @@ function animate(time){
       move((side*Math.cos(yaw)-forward*Math.sin(yaw))*rate,(-forward*Math.cos(yaw)-side*Math.sin(yaw))*rate);
     }
   }
+  if(viewReady&&z<4.75)roomLayers();
   setPose();
   updateTarget(time);
   updateMarker();
-  if(!document.hidden&&!content.isOpen()){
+  if(!document.hidden&&!content.isOpen()&&(!low||time-lastRendered>=30)){
+    lastRendered=time;
     if(time-renderTime>40){
       landscape?.update(time/1000,camera);renderTime=time;
     }
@@ -300,25 +352,37 @@ async function start(){
     [[-5.4,2.64,1.65],17,7],[[5.2,2.74,1.1],17,8],[[.4,5.26,-.46],27,12],
     [[-5.45,2.20,-3.05],10,6],[[-5.3,5.5,-2.94],12,5],[[5.8,5.48,1.8],12,6],[[-5.2,5.57,2.9],12,6],
   ])getLight(0xffceaa,power,pos,reach);
-  const [outside, collision, structure, garden, anchorData]=await Promise.all([
-    island(scene,renderer,low),getModel("collision"),getModel("structure"),getModel("garden"),
+  const [outside,collision,structure,anchorData]=await Promise.all([
+    island(scene,renderer,low,getModel),getModel("collision-fast"),getModel("structure"),
     fetch(modelURL("anchors.json")).then(response=>{if(!response.ok)throw Error("Room anchors "+response.status);return response.json();}),
   ]);
   anchors=anchorData;
-  landscape=outside;landscape.cut(true);
-  scene.add(adjust(structure),garden);
-  renderParts.set("structure",structure);
-  indexHouse(collision);indexGarden(garden);indexExterior();
+  landscape=outside;
+  scene.add(adjust(structure));
+  markLoaded("structure",structure);markLoaded("island",outside.land);
+  indexHouse(collision);indexExterior(outside.land);
   for(const object of objects)object.point=normalizeTarget(object.target);
   // Verify that the published spawn stands on the real island path.
   const floor=nav.floor(x,z,y);
   if(floor===null)throw Error("The island approach floor is unavailable.");
   y=floor;orient(rooms[0].look);setPose();
-  renderParts.set("island",garden);
-  canvas.dataset.loaded=[...renderParts.keys()].join(",");
   canvas.dataset.camera="first-person";
-  viewReady=true;status.hidden=true;select.disabled=false;pad.hidden=false;
-  landscape.reflect();
+  renderer.render(scene,camera);
+  viewReady=true;worldRoot.dataset.ready="true";status.hidden=true;select.disabled=false;pad.hidden=false;
+  const sceneryButton=document.querySelector("#full-scenery");
+  sceneryButton.hidden=low;
+  sceneryButton.onclick=async()=>{
+    sceneryButton.disabled=true;
+    sceneryButton.textContent="正在加载完整岛景…";
+    try{
+      await landscape.desktopScenery();
+      sceneryButton.textContent="完整岛景已加载";
+    }catch(error){
+      warnOptional(error);
+      sceneryButton.textContent="重试完整岛景";
+      sceneryButton.disabled=false;
+    }
+  };
   canvas.focus({preventScroll:true});
   renderer.setAnimationLoop(animate);
   if(testing)window.houseSurvey={visit, move, orient(key){orient(key);setPose();updateTarget(performance.now(),true);},
@@ -336,22 +400,26 @@ async function start(){
       return {count,broken,final};
     }
   };
-  roomLayers();
+  requestAnimationFrame(()=>{details();});
   const legacy=location.hash.slice(1);
   if(legacy){
     const routes=new Set(["home","letters","for-her","photos","timeline","wishes","artifacts","manage"]);
     if(routes.has(legacy))hint.textContent="旧收藏馆链接可从书房电脑打开。";
   }
 }
+function showAccess(text){
+  viewReady=false;
+  worldRoot.dataset.ready="false";
+  resetInput();
+  select.disabled=true;pad.hidden=true;
+  status.hidden=false;loadMessage.textContent=text;retryButton.hidden=false;
+}
 canvas.addEventListener("webglcontextlost",(event)=>{
-  event.preventDefault();viewReady=false;status.hidden=false;
-  status.textContent="图形连接已中断。刷新后可重新登岛。";
+  event.preventDefault();
+  renderer?.setAnimationLoop(null);
+  showAccess("3D 连接已中断。可以打开网页版收藏馆，也可以重试 3D。");
 });
 start().catch(error=>{
-  console.error(error);
-  status.hidden=false;
-  status.replaceChildren(document.createTextNode("暂时无法进入小屋。请重试，或先打开原收藏馆。"),document.createElement("br"));
-  const retry=document.createElement("button");retry.textContent="重试";retry.onclick=()=>location.reload();
-  const backup=document.createElement("a");backup.href="museum.html";backup.textContent="打开原收藏馆";backup.style.marginLeft=".6rem";
-  status.append(retry,backup);
+  console.warn("Island startup:",error);
+  showAccess("这台设备暂时没能启动 3D。可以直接打开网页版收藏馆。");
 });

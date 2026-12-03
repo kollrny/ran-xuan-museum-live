@@ -1,20 +1,7 @@
 import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plantLOD } from "./plant-lod.js";
 
-const names = ["island-landscape", "island-botany", "island-craft"];
-async function openPart(name) {
-  const loader = new GLTFLoader();
-  if (location.protocol !== "file:") return (await loader.loadAsync(new URL("../models/" + name + ".glb", import.meta.url).href)).scene;
-  await new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "models/" + name + ".js"; s.onload = resolve; s.onerror = reject; document.head.append(s);
-  });
-  const bytes = Uint8Array.from(atob(window.islandFiles[name]), c => c.charCodeAt(0));
-  delete window.islandFiles[name];
-  return (await loader.parseAsync(bytes.buffer, "")).scene;
-}
 function lake() {
   return new T.ShaderMaterial({
     uniforms: { time: {value:0}, shoreProbe: {value:null} },
@@ -82,55 +69,57 @@ function botany(scene, source, renderer, low) {
   }
   return lod;
 }
-export async function island(scene,renderer,low) {
-  const [land,plants,craft]=await Promise.all(names.map(openPart));
-  scene.add(land,craft);
-  let ground,water,waterMesh; const trim=[];
-  for(const group of [land,craft])group.traverse(o=>{
-    if(o.name.startsWith("Cottage_Exterior"))trim.push(o);
+export async function island(scene,renderer,low,getModel) {
+  const land=await getModel("island-landing");
+  scene.add(land);
+  let ground,waterMesh;
+  land.traverse(o=>{
     if(!o.isMesh)return;
-    o.receiveShadow=true;o.castShadow=group===craft;
-    if(o.name.startsWith("Island_Water")){water=lake();waterMesh=o;o.material=water;}
-    if(o.name.startsWith("Island_Terrain")){
-      ground=o;
-      o.material.onBeforeCompile=s=>{
-        s.vertexShader="varying vec3 meadowP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmeadowP=position;");
-        s.fragmentShader="varying vec3 meadowP;\n"+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-          vec2 p=meadowP.xz;
-          float tufts=sin(p.x*37.+3.7*sin(p.y*13.))*sin(p.y*45.+cos(p.x*11.));
-          diffuseColor.rgb*=1.+.11*tufts*(1.-smoothstep(.012,.12,length(fwidth(p))))+.041*sin(p.x*3.1+p.y*2.4)*sin(p.y*4.7);
-        `);
-      };
-    }
-    if(o.material.map)o.material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    if(o.name.startsWith("Island_Water"))waterMesh=o;
+    if(o.name.startsWith("Island_Terrain"))ground=o;
   });
-  const details = new Map();
-  craft.traverse(o=>{if(o.isMesh && o.material.normalMap) details.set(o.material.name,o.material.normalMap);});
-  scene.traverse(o=>{
-    if(!o.isMesh || Array.isArray(o.material))return;
-    const m=o.material;
-    const family=/^(oak|wood|dark)$/.test(m.name)?"Oak":/^tile\d/.test(m.name)?"Terracotta":/^(stone|lightstone)$/.test(m.name)?"Limestone":null;
-    if(!family)return;
-    for(const [name,normal] of details)if(name.startsWith(family)){
-      m.normalMap=normal;m.normalScale.setScalar(.4);m.needsUpdate=true;break;
-    }
-  });
-  land.updateMatrixWorld(true);
-  const heights=new T.Raycaster();heights.ray.direction.set(0,-1,0);
-  function elevation(x,z){
-    if(Math.abs(x)<11 && z<20 && z> -11)return -.012;
-    heights.ray.origin.set(x,12,z);
-    return heights.intersectObject(ground,false)[0]?.point.y ?? -4;
+  if(!ground || !waterMesh)throw Error("The landing model lacks its ground or lake.");
+  const liteWater=new T.MeshStandardMaterial({color:0x4d7573,roughness:.72,metalness:.04});
+  waterMesh.material=liteWater;
+  const trim=[];
+  let water,lod,target;
+  async function outdoorCraft(){
+    const craft=await getModel("island-craft");
+    craft.traverse(o=>{
+      if(o.name.startsWith("Cottage_Exterior"))trim.push(o);
+    });
+    scene.add(craft);
+    for(const o of trim)o.visible=false;
+    return craft;
   }
-  const lod=botany(scene,plants,renderer,low);
-  // A single baked probe gives the mailbox and glazing skylight, and the lake a reflected shoreline.
-  const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
-  const probe=new T.CubeCamera(.18,445,target);
-  function reflect(){
-    probe.position.set(7,-.3,42);waterMesh.visible=false;
-    probe.update(renderer,scene);waterMesh.visible=true;
-    scene.environment=target.texture;scene.environmentIntensity=.72;
+  async function desktopScenery(){
+    if(low)return;
+    const [textures,plants]=await Promise.all([getModel("island-landscape"),getModel("island-botany")]);
+    const mapped=new Map();
+    textures.traverse(o=>{if(o.isMesh)mapped.set(o.name,o.material);});
+    land.traverse(o=>{
+      if(o.isMesh&&o!==waterMesh&&mapped.has(o.name)){
+        o.material=mapped.get(o.name);
+        if(o.material.map)o.material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      }
+    });
+    lod=botany(scene,plants,renderer,false);
+    // Optional desktop lighting probe. Opening the island never waits on six reflection renders.
+    if(!renderer.extensions.has("EXT_color_buffer_float"))return;
+    water=lake();
+    target=new T.WebGLCubeRenderTarget(128,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+    const probe=new T.CubeCamera(.18,445,target);
+    probe.position.set(7,-.3,42);
+    waterMesh.visible=false;
+    try{probe.update(renderer,scene);}
+    finally{waterMesh.visible=true;}
+    scene.environment=target.texture;
+    scene.environmentIntensity=.72;
     water.uniforms.shoreProbe.value=target.texture;
+    waterMesh.material=water;
   }
-  return { elevation,reflect,cut(on){trim.forEach(o=>o.visible=!on);},update(t,cam){water.uniforms.time.value=t;lod.update(cam);},dispose(){lod.dispose();target.dispose();} };
+  return {land,outdoorCraft,desktopScenery,update(t,camera){
+    if(water)water.uniforms.time.value=t;
+    lod?.update(camera);
+  }};
 }
